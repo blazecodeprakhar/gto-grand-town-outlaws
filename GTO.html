@@ -4,597 +4,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GTO: Grand Town Outlaws - Realistic Engine Edition</title>
+    <title>GTO: Grand Town Outlaws - React & Tailwind Edition</title>
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        gtoDark: '#050608',
+                        gtoHud: 'rgba(8, 12, 20, 0.92)',
+                        gtoGold: '#f39c12',
+                        gtoGreen: '#2ecc71',
+                        gtoRed: '#e74c3c',
+                        gtoBlue: '#3498db',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        :root {
-            --bg-dark: #050608;
-            --hud-bg: rgba(8, 12, 20, 0.92);
-            --hud-border: rgba(255, 255, 255, 0.16);
-            --accent-green: #2ecc71;
-            --accent-blue: #3498db;
-            --accent-red: #e74c3c;
-            --accent-gold: #f39c12;
-            --accent-purple: #9b59b6;
-        }
-
-        * {
-            box-sizing: border-box;
-            user-select: none;
-        }
-
+        * { user-select: none; }
         body {
-            margin: 0;
-            padding: 0;
-            background-color: var(--bg-dark);
-            color: #fff;
-            font-family: 'Rajdhani', sans-serif;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            width: 100vw;
+            margin: 0; padding: 0; background-color: #050608;
+            color: #fff; font-family: 'Rajdhani', sans-serif;
+            overflow: hidden; display: flex; justify-content: center; align-items: center;
+            height: 100vh; width: 100vw;
         }
-
-        #game-container {
-            position: relative;
-            width: 1280px;
-            height: 800px;
-            max-width: 98vw;
-            max-height: 95vh;
-            box-shadow: 0 0 60px rgba(0, 0, 0, 0.98), 0 0 25px rgba(52, 152, 219, 0.25);
-            border: 3px solid rgba(255, 255, 255, 0.18);
-            border-radius: 12px;
-            overflow: hidden;
-            background: #0b0d14;
-        }
-
-        canvas#gameCanvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        /* --- HUD STYLING --- */
-        .hud-panel {
-            position: absolute;
-            background: var(--hud-bg);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid var(--hud-border);
-            border-radius: 8px;
-            padding: 10px 14px;
-            pointer-events: auto;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-        }
-
-        #top-left-hud {
-            top: 15px;
-            left: 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            min-width: 240px;
-        }
-
-        .bar-container {
-            width: 100%;
-            height: 15px;
-            background: rgba(0, 0, 0, 0.7);
-            border-radius: 4px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            position: relative;
-        }
-
-        .bar-fill {
-            height: 100%;
-            width: 100%;
-            transition: width 0.15s ease-out;
-        }
-
-        #health-bar {
-            background: linear-gradient(90deg, #c0392b, #e74c3c);
-        }
-
-        #armor-bar {
-            background: linear-gradient(90deg, #2980b9, #3498db);
-        }
-
-        .bar-text {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 9px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-shadow: 1px 1px 2px #000;
-        }
-
-        #wanted-container {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        #wanted-stars {
-            display: flex;
-            gap: 4px;
-            font-size: 20px;
-            color: #444;
-        }
-
-        .star.active {
-            color: var(--accent-gold);
-            text-shadow: 0 0 8px rgba(243, 156, 18, 0.8);
-            animation: pulseStar 1.2s infinite alternate;
-        }
-
-        #police-count-text {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 10px;
-            color: #e74c3c;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
         @keyframes pulseStar {
             0% { transform: scale(1); }
-            100% { transform: scale(1.15); }
+            100% { transform: scale(1.18); }
         }
-
-        #weapon-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(0, 0, 0, 0.45);
-            padding: 6px 10px;
-            border-radius: 6px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        #weapon-name {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-            color: #ecf0f1;
-        }
-
-        #ammo-count {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 12px;
-            color: var(--accent-gold);
-        }
-
-        #top-right-hud {
-            top: 15px;
-            right: 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 6px;
-        }
-
-        .stat-val {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 22px;
-            font-weight: 900;
-            color: var(--accent-green);
-            text-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
-        }
-
-        .stat-sub {
-            font-size: 12px;
-            color: #bdc3c7;
-            font-weight: 700;
-        }
-
-        .hud-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--hud-border);
-            color: #fff;
-            padding: 5px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-family: 'Rajdhani', sans-serif;
-            font-weight: 700;
-            font-size: 12px;
-            transition: all 0.2s;
-        }
-
-        .hud-btn:hover {
-            background: rgba(255, 255, 255, 0.25);
-        }
-
-        select.hud-select {
-            background: rgba(12, 16, 26, 0.95);
-            border: 1px solid var(--accent-gold);
-            color: var(--accent-gold);
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            outline: none;
-        }
-
-        /* --- MINIMAP RADAR --- */
-        #minimap-container {
-            position: absolute;
-            bottom: 15px;
-            right: 15px;
-            width: 190px;
-            height: 190px;
-            border-radius: 50%;
-            border: 3px solid rgba(255, 255, 255, 0.35);
-            overflow: hidden;
-            box-shadow: 0 0 25px rgba(0, 0, 0, 0.85), inset 0 0 15px rgba(0, 0, 0, 0.6);
-            background: #090c12;
-            pointer-events: none;
-        }
-
-        #minimapCanvas {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-
-        /* --- MISSION TOAST --- */
-        #mission-banner {
-            position: absolute;
-            top: 15px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(10, 14, 22, 0.92);
-            border: 1px solid var(--accent-gold);
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 12px;
-            color: var(--accent-gold);
-            text-align: center;
-            box-shadow: 0 0 15px rgba(243, 156, 18, 0.35);
-            pointer-events: none;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        /* --- CONTROLS OVERLAY --- */
-        #controls-bar {
-            position: absolute;
-            bottom: 15px;
-            left: 15px;
-            background: var(--hud-bg);
-            border: 1px solid var(--hud-border);
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 12px;
-            color: #abb2bf;
-            pointer-events: none;
-            line-height: 1.4;
-        }
-
-        .key-badge {
-            background: rgba(255, 255, 255, 0.15);
-            color: #fff;
-            padding: 1px 5px;
-            border-radius: 3px;
-            font-family: monospace;
-            font-weight: bold;
-        }
-
-        /* --- FLASH OVERLAY --- */
-        #damage-flash {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 0, 0, 0);
-            pointer-events: none;
-            transition: background 0.08s ease-in-out;
-        }
-
-        /* --- SHOP MODAL --- */
-        #shop-modal {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(12, 16, 26, 0.95);
-            border: 2px solid var(--accent-red);
-            border-radius: 12px;
-            padding: 24px;
-            width: 480px;
-            box-shadow: 0 0 40px rgba(231, 76, 60, 0.4);
-            display: none;
-            flex-direction: column;
-            gap: 14px;
-            z-index: 90;
-            backdrop-filter: blur(10px);
-        }
-
-        #shop-modal.active {
-            display: flex;
-        }
-
-        .shop-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 22px;
-            font-weight: 900;
-            color: var(--accent-red);
-            text-align: center;
-            letter-spacing: 1px;
-        }
-
-        .shop-items {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .shop-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.4);
-            padding: 8px 12px;
-            border-radius: 6px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .shop-row-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .shop-item-name {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 13px;
-            font-weight: 700;
-            color: #fff;
-        }
-
-        .shop-item-price {
-            font-size: 12px;
-            color: var(--accent-gold);
-            font-weight: 700;
-        }
-
-        .btn-buy {
-            background: linear-gradient(135deg, #2ecc71, #27ae60);
-            color: #fff;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 4px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.15s;
-        }
-
-        .btn-buy:hover {
-            transform: scale(1.05);
-        }
-
-        .btn-close-shop {
-            background: rgba(255, 255, 255, 0.15);
-            color: #fff;
-            border: none;
-            padding: 8px;
-            border-radius: 6px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 12px;
-            cursor: pointer;
-            margin-top: 6px;
-        }
-
-        /* --- OVERLAY MODALS (WASTED / PAUSE) --- */
-        .game-modal {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(8px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .game-modal.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .modal-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 60px;
-            font-weight: 900;
-            letter-spacing: 4px;
-            margin-bottom: 10px;
-            text-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
-        }
-
-        .modal-title.wasted { color: #e74c3c; }
-        .modal-title.busted { color: #3498db; }
-        .modal-title.paused { color: #f1c40f; }
-
-        .modal-subtitle {
-            font-size: 18px;
-            color: #bdc3c7;
-            margin-bottom: 25px;
-        }
-
-        .btn-action {
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
-            color: #fff;
-            border: none;
-            padding: 12px 32px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 16px;
-            font-weight: 700;
-            border-radius: 30px;
-            cursor: pointer;
-            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
-            transition: all 0.2s;
-        }
-
-        .btn-action:hover {
-            transform: translateY(-2px) scale(1.04);
-            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.6);
+        .star-active {
+            color: #f39c12;
+            text-shadow: 0 0 10px rgba(243, 156, 18, 0.8);
+            animation: pulseStar 1.2s infinite alternate;
         }
     </style>
+
+    <!-- React 18, ReactDOM & Babel CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 
 <body>
+    <div id="root"></div>
 
-    <div id="game-container">
-        <div id="damage-flash"></div>
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
 
-        <!-- HUD TOP LEFT -->
-        <div id="top-left-hud" class="hud-panel">
-            <div class="bar-container">
-                <div id="health-bar" class="bar-fill"></div>
-                <div class="bar-text" id="health-text">HEALTH 100</div>
-            </div>
-            <div class="bar-container">
-                <div id="armor-bar" class="bar-fill" style="width: 0%;"></div>
-                <div class="bar-text" id="armor-text">ARMOR 0</div>
-            </div>
-            <div id="wanted-container">
-                <div id="wanted-stars">
-                    <span class="star">★</span>
-                    <span class="star">★</span>
-                    <span class="star">★</span>
-                    <span class="star">★</span>
-                    <span class="star">★</span>
-                </div>
-                <div id="police-count-text">POLICE ACTIVE: 0</div>
-            </div>
-            <div id="weapon-card">
-                <span id="weapon-name">SMG</span>
-                <span id="ammo-count">∞ AMMO</span>
-            </div>
-        </div>
-
-        <!-- MISSION TOAST -->
-        <div id="mission-banner">
-            <span>🎯</span> <span id="mission-text">Explore Airport, Ocean Beach, Military Base, & Ammu-Nation!</span>
-        </div>
-
-        <!-- HUD TOP RIGHT -->
-        <div id="top-right-hud" class="hud-panel">
-            <div class="stat-val" id="money-display">$350</div>
-            <div class="stat-sub" id="score-display">KILLS: 0</div>
-            <div style="display: flex; gap: 6px; margin-top: 4px;">
-                <select class="hud-select" id="lang-select" onchange="changeLanguage(this.value)">
-                    <option value="EN">🇺🇸 EN</option>
-                    <option value="ES">🇪🇸 ES</option>
-                    <option value="FR">🇫🇷 FR</option>
-                    <option value="DE">🇩🇪 DE</option>
-                    <option value="HI">🇮🇳 HI</option>
-                    <option value="JA">🇯🇵 JA</option>
-                    <option value="PT">🇵🇹 PT</option>
-                    <option value="RU">🇷🇺 RU</option>
-                    <option value="IT">🇮🇹 IT</option>
-                    <option value="ZH">🇨🇳 ZH</option>
-                    <option value="KO">🇰🇷 KO</option>
-                    <option value="AR">🇸🇦 AR</option>
-                </select>
-                <button class="hud-btn" id="weather-btn" onclick="toggleWeather()">☀️ DAY</button>
-                <button class="hud-btn" id="audio-btn" onclick="toggleAudio()">🔊 SOUND</button>
-                <button class="hud-btn" id="help-btn" onclick="togglePause()">⏸ PAUSE</button>
-            </div>
-        </div>
-
-        <!-- CONTROLS INFO -->
-        <div id="controls-bar">
-            <span id="ctrl-move"><span class="key-badge">WASD</span> Move</span> | 
-            <span id="ctrl-aim"><span class="key-badge">Mouse</span> Aim/Shoot</span> | 
-            <span id="ctrl-weapons"><span class="key-badge">1-5</span> Weapons</span><br>
-            <span id="ctrl-car"><span class="key-badge">F</span> Enter/Exit Car</span> | 
-            <span id="ctrl-shop"><span class="key-badge">E</span> Open Shop</span> | 
-            <span id="ctrl-menu"><span class="key-badge">P</span> Menu</span>
-        </div>
-
-        <!-- MINIMAP RADAR -->
-        <div id="minimap-container">
-            <canvas id="minimapCanvas" width="190" height="190"></canvas>
-        </div>
-
-        <!-- MAIN GAME CANVAS -->
-        <canvas id="gameCanvas" width="1280" height="800"></canvas>
-
-        <!-- GUN SHOP MODAL -->
-        <div id="shop-modal">
-            <div class="shop-title" id="lbl-shop-title">🎯 AMMU-NATION GUN SHOP</div>
-            <div class="shop-items">
-                <div class="shop-row">
-                    <div class="shop-row-info">
-                        <span class="shop-item-name" id="lbl-smg-ammo">SMG Ammo (+100)</span>
-                        <span class="shop-item-price">$100</span>
-                    </div>
-                    <button class="btn-buy" onclick="buyItem('smg_ammo', 100, 100)">BUY</button>
-                </div>
-                <div class="shop-row">
-                    <div class="shop-row-info">
-                        <span class="shop-item-name" id="lbl-shotgun-ammo">Shotgun Shells (+30)</span>
-                        <span class="shop-item-price">$120</span>
-                    </div>
-                    <button class="btn-buy" onclick="buyItem('shotgun_ammo', 30, 120)">BUY</button>
-                </div>
-                <div class="shop-row">
-                    <div class="shop-row-info">
-                        <span class="shop-item-name" id="lbl-rpg-ammo">RPG Rockets (+5)</span>
-                        <span class="shop-item-price">$250</span>
-                    </div>
-                    <button class="btn-buy" onclick="buyItem('rpg_ammo', 5, 250)">BUY</button>
-                </div>
-                <div class="shop-row">
-                    <div class="shop-row-info">
-                        <span class="shop-item-name" id="lbl-armor-refill">Body Armor Refill</span>
-                        <span class="shop-item-price">$150</span>
-                    </div>
-                    <button class="btn-buy" onclick="buyItem('armor', 100, 150)">BUY</button>
-                </div>
-                <div class="shop-row">
-                    <div class="shop-row-info">
-                        <span class="shop-item-name" id="lbl-health-pack">First Aid Health Pack</span>
-                        <span class="shop-item-price">$100</span>
-                    </div>
-                    <button class="btn-buy" onclick="buyItem('health', 100, 100)">BUY</button>
-                </div>
-            </div>
-            <button class="btn-close-shop" id="btn-close-shop" onclick="closeShop()">CLOSE SHOP (E)</button>
-        </div>
-
-        <!-- GAME OVER / PAUSE MODAL -->
-        <div id="modal-overlay" class="game-modal">
-            <div id="modal-title" class="modal-title wasted">WASTED</div>
-            <div id="modal-sub" class="modal-subtitle">You were eliminated in Liberty City.</div>
-            <button class="btn-action" id="btn-restart" onclick="restartGame()">RESPAWN / PLAY AGAIN</button>
-        </div>
-    </div>
-
-    <script>
         // --- 12 GLOBAL LANGUAGES (i18n TRANSLATIONS) ---
         const TRANSLATIONS = {
             EN: {
@@ -603,8 +71,8 @@
                 wasted: "WASTED", wastedSub: "You were eliminated in Liberty City.",
                 paused: "GAME PAUSED", pausedSub: "Press P or ESC to resume action.",
                 ctrlMove: "WASD Move", ctrlAim: "Mouse Aim/Shoot", ctrlWeapons: "1-5 Weapons",
-                ctrlCar: "F Enter/Exit Car", ctrlShop: "E Open Shop", ctrlMenu: "P Menu",
-                missionDefault: "Explore Airport, Ocean Beach, Military Base, & Ammu-Nation!",
+                ctrlCar: "F Enter/Exit", ctrlNitro: "Shift NOS Boost", ctrlShop: "E Shop", ctrlMenu: "P Menu",
+                missionDefault: "Explore Airport, Beach, Military Base, & Ammu-Nation!",
                 shopPrompt: "Press E to open Ammu-Nation Gun Shop!",
                 shopTitle: "🎯 AMMU-NATION GUN SHOP", shopClose: "CLOSE SHOP (E)",
                 smgAmmo: "SMG Ammo (+100)", shotgunAmmo: "Shotgun Shells (+30)", rpgAmmo: "RPG Rockets (+5)",
@@ -617,7 +85,7 @@
                 wasted: "ELIMINADO", wastedSub: "Fuiste eliminado en Liberty City.",
                 paused: "JUEGO EN PAUSA", pausedSub: "Presiona P o ESC para continuar.",
                 ctrlMove: "WASD Mover", ctrlAim: "Ratón Apuntar/Disparar", ctrlWeapons: "1-5 Armas",
-                ctrlCar: "F Entrar/Salir Auto", ctrlShop: "E Tienda", ctrlMenu: "P Menú",
+                ctrlCar: "F Auto", ctrlNitro: "Shift Nitro NOS", ctrlShop: "E Tienda", ctrlMenu: "P Menú",
                 missionDefault: "¡Explora el Aeropuerto, Playa, Base Militar y Ammu-Nation!",
                 shopPrompt: "¡Presiona E para abrir Ammu-Nation!",
                 shopTitle: "🎯 TIENDA DE ARMAS AMMU-NATION", shopClose: "CERRAR TIENDA (E)",
@@ -631,7 +99,7 @@
                 wasted: "ÉLIMINÉ", wastedSub: "Vous avez été éliminé à Liberty City.",
                 paused: "JEU EN PAUSE", pausedSub: "Appuyez sur P ou ESC pour reprendre.",
                 ctrlMove: "WASD Déplacer", ctrlAim: "Souris Viser/Tirer", ctrlWeapons: "1-5 Armes",
-                ctrlCar: "F Entrer/Sortir Voiture", ctrlShop: "E Boutique", ctrlMenu: "P Menu",
+                ctrlCar: "F Voiture", ctrlNitro: "Shift Turbo NOS", ctrlShop: "E Boutique", ctrlMenu: "P Menu",
                 missionDefault: "Explorez l'Aéroport, la Plage, la Base Militaire et Ammu-Nation !",
                 shopPrompt: "Appuyez sur E pour ouvrir Ammu-Nation !",
                 shopTitle: "🎯 ARMURERIE AMMU-NATION", shopClose: "FERMER (E)",
@@ -645,7 +113,7 @@
                 wasted: "GESCHEITERT", wastedSub: "Du wurdest in Liberty City eliminiert.",
                 paused: "SPIEL PAUSIERT", pausedSub: "Drücke P oder ESC zum Fortfahren.",
                 ctrlMove: "WASD Bewegen", ctrlAim: "Maus Zielen/Schiessen", ctrlWeapons: "1-5 Waffen",
-                ctrlCar: "F Ein/Aussteigen", ctrlShop: "E Shop Öffnen", ctrlMenu: "P Menü",
+                ctrlCar: "F Auto", ctrlNitro: "Shift Nitro NOS", ctrlShop: "E Shop Öffnen", ctrlMenu: "P Menü",
                 missionDefault: "Erkunde Flughafen, Strand, Militärbasis und Ammu-Nation!",
                 shopPrompt: "Drücke E um Ammu-Nation zu öffnen!",
                 shopTitle: "🎯 AMMU-NATION WAFFENLADEN", shopClose: "SCHLIESSEN (E)",
@@ -659,7 +127,7 @@
                 wasted: "नष्ट", wastedSub: "आप लिबर्टी सिटी में मारे गए।",
                 paused: "खेल रुका है", pausedSub: "जारी रखने के लिए P या ESC दबाएं।",
                 ctrlMove: "WASD चलें", ctrlAim: "माउस निशाना/शूट", ctrlWeapons: "1-5 हथियार",
-                ctrlCar: "F कार में बैठें/उतरें", ctrlShop: "E दुकान खोलें", ctrlMenu: "P मेनू",
+                ctrlCar: "F कार", ctrlNitro: "Shift नाइटो NOS", ctrlShop: "E दुकान", ctrlMenu: "P मेनू",
                 missionDefault: "हवाई अड्डे, समुद्र तट, सैन्य अड्डे और अम्मू-नेशन की खोज करें!",
                 shopPrompt: "अम्मू-नेशन खोलने के लिए E दबाएं!",
                 shopTitle: "🎯 अम्मू-नेशन हथियारों की दुकान", shopClose: "दुकान बंद करें (E)",
@@ -673,7 +141,7 @@
                 wasted: "死亡", wastedSub: "リバティーシティで倒れました。",
                 paused: "ポーズ中", pausedSub: "PキーまたはESCで再開します。",
                 ctrlMove: "WASD 移動", ctrlAim: "マウス 照準/射撃", ctrlWeapons: "1-5 武器選択",
-                ctrlCar: "F 乗車/降車", ctrlShop: "E ショップを開く", ctrlMenu: "P メニュー",
+                ctrlCar: "F 乗車", ctrlNitro: "Shift ニトロNOS", ctrlShop: "E ショップ", ctrlMenu: "P メニュー",
                 missionDefault: "空港、ビーチ、軍事基地、アミュネーションを探索しよう！",
                 shopPrompt: "Eキーを押してアミュネーションを開く！",
                 shopTitle: "🎯 アミュネーション・武器ショップ", shopClose: "ショップを閉じる (E)",
@@ -687,7 +155,7 @@
                 wasted: "SE FUDEU", wastedSub: "Você foi eliminado em Liberty City.",
                 paused: "JOGO PAUSADO", pausedSub: "Pressione P ou ESC para continuar.",
                 ctrlMove: "WASD Mover", ctrlAim: "Mouse Mirar/Atirar", ctrlWeapons: "1-5 Armas",
-                ctrlCar: "F Entrar/Sair Carro", ctrlShop: "E Loja", ctrlMenu: "P Menu",
+                ctrlCar: "F Carro", ctrlNitro: "Shift Nitro NOS", ctrlShop: "E Loja", ctrlMenu: "P Menu",
                 missionDefault: "Explore o Aeroporto, Praia, Base Militar e Ammu-Nation!",
                 shopPrompt: "Pressione E para abrir a Ammu-Nation!",
                 shopTitle: "🎯 LOJA DE ARMAS AMMU-NATION", shopClose: "FECHAR LOJA (E)",
@@ -701,7 +169,7 @@
                 wasted: "ПОТРАЧЕНО", wastedSub: "Вы были убиты в Либерти-Сити.",
                 paused: "ИГРА НА ПАУЗЕ", pausedSub: "Нажмите P или ESC для продолжения.",
                 ctrlMove: "WASD Движение", ctrlAim: "Мышь Прицел/Стрельба", ctrlWeapons: "1-5 Оружие",
-                ctrlCar: "F Сесть/Выйти", ctrlShop: "E Магазин", ctrlMenu: "P Меню",
+                ctrlCar: "F Машина", ctrlNitro: "Shift Нитро NOS", ctrlShop: "E Магазин", ctrlMenu: "P Меню",
                 missionDefault: "Исследуйте Аэропорт, Пляж, Военную базу и Ammu-Nation!",
                 shopPrompt: "Нажмите E для открытия Ammu-Nation!",
                 shopTitle: "🎯 МАГАЗИН ОРУЖИЯ AMMU-NATION", shopClose: "ЗАКРЫТЬ (E)",
@@ -715,7 +183,7 @@
                 wasted: "SEI MORTO", wastedSub: "Sei stato eliminato a Liberty City.",
                 paused: "GIOCO IN PAUSA", pausedSub: "Premi P o ESC per riprendere.",
                 ctrlMove: "WASD Muovi", ctrlAim: "Mouse Mira/Spara", ctrlWeapons: "1-5 Armi",
-                ctrlCar: "F Entra/Esci Auto", ctrlShop: "E Negozio", ctrlMenu: "P Menu",
+                ctrlCar: "F Auto", ctrlNitro: "Shift Nitro NOS", ctrlShop: "E Negozio", ctrlMenu: "P Menu",
                 missionDefault: "Esplora Aeroporto, Spiaggia, Base Militare e Ammu-Nation!",
                 shopPrompt: "Premi E per aprire Ammu-Nation!",
                 shopTitle: "🎯 NEGOZIO D'ARMI AMMU-NATION", shopClose: "CHIUDI (E)",
@@ -729,7 +197,7 @@
                 wasted: "菜", wastedSub: "你在自由城被击杀。",
                 paused: "游戏暂停", pausedSub: "按 P 或 ESC 继续游戏。",
                 ctrlMove: "WASD 移动", ctrlAim: "鼠标 瞄准/射击", ctrlWeapons: "1-5 武器",
-                ctrlCar: "F 进/出车辆", ctrlShop: "E 打开商店", ctrlMenu: "P 菜单",
+                ctrlCar: "F 进/出车辆", ctrlNitro: "Shift 氮气加速", ctrlShop: "E 打开商店", ctrlMenu: "P 菜单",
                 missionDefault: "探索机场、沙滩、军事基地与武器店！",
                 shopPrompt: "按 E 打开武装制霸商店！",
                 shopTitle: "🎯 武装制霸 (AMMU-NATION)", shopClose: "关闭商店 (E)",
@@ -743,7 +211,7 @@
                 wasted: "사망", wastedSub: "리버티 시티에서 사망했습니다.",
                 paused: "게임 일시정지", pausedSub: "P 또는 ESC를 눌러 재개하세요.",
                 ctrlMove: "WASD 이동", ctrlAim: "마우스 조준/사격", ctrlWeapons: "1-5 무기",
-                ctrlCar: "F 탑승/하차", ctrlShop: "E 상점 열기", ctrlMenu: "P 메뉴",
+                ctrlCar: "F 탑승/하차", ctrlNitro: "Shift 부스터 NOS", ctrlShop: "E 상점 열기", ctrlMenu: "P 메뉴",
                 missionDefault: "공항, 해변, 군사 기지 및 무기 상점을 탐험하세요!",
                 shopPrompt: "E를 눌러 아뮤네이션 열기!",
                 shopTitle: "🎯 아뮤네이션 무기 상점", shopClose: "상점 닫기 (E)",
@@ -757,7 +225,7 @@
                 wasted: "مات", wastedSub: "تم القضاء عليك في ليبرتي سيتي.",
                 paused: "اللعبة متوقفة", pausedSub: "اضغط P أو ESC للاستمرار.",
                 ctrlMove: "WASD تحرك", ctrlAim: "الماوس تصويب/إطلاق", ctrlWeapons: "1-5 الأسلحة",
-                ctrlCar: "F دخول/خروج السيارة", ctrlShop: "E المتجر", ctrlMenu: "P القائمة",
+                ctrlCar: "F سيارة", ctrlNitro: "Shift نيترو NOS", ctrlShop: "E المتجر", ctrlMenu: "P القائمة",
                 missionDefault: "استكشف المطار، الشاطئ، القاعدة العسكرية ومتجر الأسلحة!",
                 shopPrompt: "اضغط E لفتح متجر الأسلحة!",
                 shopTitle: "🎯 متجر الأسلحة AMMU-NATION", shopClose: "إغلاق المتجر (E)",
@@ -767,1383 +235,512 @@
             }
         };
 
-        let currentLang = 'EN';
+        // --- MAIN REACT GAME APPLICATION ---
+        function App() {
+            const [lang, setLang] = useState('EN');
+            const [weather, setWeather] = useState('DAY');
+            const [soundMuted, setSoundMuted] = useState(false);
+            const [isPaused, setIsPaused] = useState(false);
+            const [isGameOver, setIsGameOver] = useState(false);
+            const [isShopOpen, setIsShopOpen] = useState(false);
 
-        function changeLanguage(langKey) {
-            if (TRANSLATIONS[langKey]) {
-                currentLang = langKey;
-                const t = TRANSLATIONS[currentLang];
+            const [health, setHealth] = useState(100);
+            const [armor, setArmor] = useState(50);
+            const [money, setMoney] = useState(350);
+            const [kills, setKills] = useState(0);
+            const [wanted, setWanted] = useState(0);
+            const [activeCops, setActiveCops] = useState(0);
+            const [currentWeapon, setCurrentWeapon] = useState('SMG');
+            const [ammo, setAmmo] = useState(200);
+            const [missionText, setMissionText] = useState("");
 
-                document.getElementById('ctrl-move').innerHTML = `<span class="key-badge">WASD</span> ${t.ctrlMove}`;
-                document.getElementById('ctrl-aim').innerHTML = `<span class="key-badge">Mouse</span> ${t.ctrlAim}`;
-                document.getElementById('ctrl-weapons').innerHTML = `<span class="key-badge">1-5</span> ${t.ctrlWeapons}`;
-                document.getElementById('ctrl-car').innerHTML = `<span class="key-badge">F</span> ${t.ctrlCar}`;
-                document.getElementById('ctrl-shop').innerHTML = `<span class="key-badge">E</span> ${t.ctrlShop}`;
-                document.getElementById('ctrl-menu').innerHTML = `<span class="key-badge">P</span> ${t.ctrlMenu}`;
+            const canvasRef = useRef(null);
+            const minimapRef = useRef(null);
+            const t = TRANSLATIONS[lang] || TRANSLATIONS.EN;
 
-                document.getElementById('lbl-shop-title').innerText = t.shopTitle;
-                document.getElementById('lbl-smg-ammo').innerText = t.smgAmmo;
-                document.getElementById('lbl-shotgun-ammo').innerText = t.shotgunAmmo;
-                document.getElementById('lbl-rpg-ammo').innerText = t.rpgAmmo;
-                document.getElementById('lbl-armor-refill').innerText = t.armorRefill;
-                document.getElementById('lbl-health-pack').innerText = t.healthPack;
-                document.getElementById('btn-close-shop').innerText = t.shopClose;
+            useEffect(() => {
+                setMissionText(t.missionDefault);
+            }, [lang]);
 
-                document.getElementById('btn-restart').innerText = t.respawn;
+            return (
+                <div id="game-container" className="relative w-[1280px] h-[800px] max-w-[98vw] max-h-[95vh] rounded-xl overflow-hidden shadow-2xl border-2 border-slate-700/60 bg-slate-950 font-rajdhani select-none">
+                    <div id="damage-flash" className="absolute inset-0 pointer-events-none z-30 transition-colors duration-100"></div>
 
-                updateUI();
-            }
+                    {/* HUD TOP LEFT */}
+                    <div className="absolute top-4 left-4 z-20 flex flex-col gap-2 p-3 min-w-[250px] bg-slate-900/85 backdrop-blur-md border border-slate-700/60 rounded-lg shadow-lg">
+                        <div className="relative w-full h-4 bg-slate-950 rounded border border-slate-700/40 overflow-hidden">
+                            <div className="h-full bg-gradient-to-r from-red-700 to-red-500 transition-all duration-150" style={{ width: `${Math.max(0, health)}%` }}></div>
+                            <span className="absolute inset-0 flex items-center justify-center font-orbitron text-[9px] font-black text-white drop-shadow-md">{t.health} {Math.floor(health)}</span>
+                        </div>
+                        <div className="relative w-full h-4 bg-slate-950 rounded border border-slate-700/40 overflow-hidden">
+                            <div className="h-full bg-gradient-to-r from-blue-700 to-blue-400 transition-all duration-150" style={{ width: `${Math.max(0, armor)}%` }}></div>
+                            <span className="absolute inset-0 flex items-center justify-center font-orbitron text-[9px] font-black text-white drop-shadow-md">{t.armor} {Math.floor(armor)}</span>
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                            <div className="flex gap-1 text-xl text-slate-700">
+                                {[1, 2, 3, 4, 5].map(star => (
+                                    <span key={star} className={star <= Math.floor(wanted) ? "star-active" : ""}>★</span>
+                                ))}
+                            </div>
+                            <span className="font-orbitron text-[10px] font-bold text-red-400 tracking-wider">{t.policeActive}: {activeCops} / {Math.floor(wanted)}</span>
+                        </div>
+                        <div className="flex items-center justify-between bg-black/40 px-2.5 py-1 rounded border border-white/10 font-orbitron">
+                            <span className="text-xs font-bold text-slate-200">{currentWeapon}</span>
+                            <span className="text-xs font-extrabold text-amber-400">{ammo === Infinity ? "∞ AMMO" : `${ammo} AMMO`}</span>
+                        </div>
+                    </div>
+
+                    {/* MISSION BANNER */}
+                    <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-5 py-2 rounded-full bg-slate-900/90 border border-amber-500/80 text-amber-400 font-orbitron text-xs shadow-lg backdrop-blur-md pointer-events-none">
+                        <span>🎯</span> <span>{missionText}</span>
+                    </div>
+
+                    {/* HUD TOP RIGHT */}
+                    <div className="absolute top-4 right-4 z-20 flex flex-col items-end gap-1.5 p-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/60 rounded-lg shadow-lg">
+                        <span className="font-orbitron text-2xl font-black text-emerald-400 drop-shadow">${money}</span>
+                        <span className="text-xs font-bold text-slate-400">{t.kills}: {kills}</span>
+                        <div className="flex gap-1.5 mt-1">
+                            <select value={lang} onChange={(e) => setLang(e.target.value)} className="bg-slate-900 border border-amber-500/80 text-amber-400 px-2 py-1 rounded font-orbitron text-xs font-bold outline-none cursor-pointer">
+                                {Object.keys(TRANSLATIONS).map(l => (
+                                    <option key={l} value={l}>{l}</option>
+                                ))}
+                            </select>
+                            <button onClick={() => setWeather(w => w === 'DAY' ? 'NIGHT' : w === 'NIGHT' ? 'RAIN' : 'DAY')} className="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-slate-700 rounded text-xs font-bold transition">
+                                {weather === 'DAY' ? t.day : weather === 'NIGHT' ? t.night : t.rain}
+                            </button>
+                            <button onClick={() => setSoundMuted(!soundMuted)} className="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-slate-700 rounded text-xs font-bold transition">
+                                {soundMuted ? t.soundOff : t.soundOn}
+                            </button>
+                            <button onClick={() => setIsPaused(!isPaused)} className="px-2.5 py-1 bg-white/10 hover:bg-white/20 border border-slate-700 rounded text-xs font-bold transition">
+                                {isPaused ? t.resume : t.pause}
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* CONTROLS OVERLAY */}
+                    <div className="absolute bottom-4 left-4 z-20 p-2.5 bg-slate-900/85 backdrop-blur-md border border-slate-700/60 rounded-lg text-xs text-slate-300 pointer-events-none leading-relaxed">
+                        <div><span className="px-1.5 py-0.5 bg-white/15 text-white rounded font-mono font-bold">WASD</span> {t.ctrlMove} | <span className="px-1.5 py-0.5 bg-white/15 text-white rounded font-mono font-bold">Mouse</span> {t.ctrlAim} | <span className="px-1.5 py-0.5 bg-white/15 text-white rounded font-mono font-bold">1-5</span> {t.ctrlWeapons}</div>
+                        <div><span className="px-1.5 py-0.5 bg-white/15 text-white rounded font-mono font-bold">F</span> {t.ctrlCar} | <span className="px-1.5 py-0.5 bg-cyan-500/40 text-cyan-300 rounded font-mono font-bold">Shift</span> {t.ctrlNitro} | <span className="px-1.5 py-0.5 bg-white/15 text-white rounded font-mono font-bold">E</span> {t.ctrlShop} | <span className="px-1.5 py-0.5 bg-white/15 text-white rounded font-mono font-bold">P</span> {t.ctrlMenu}</div>
+                    </div>
+
+                    {/* MINIMAP RADAR */}
+                    <div className="absolute bottom-4 right-4 z-20 w-[190px] h-[190px] rounded-full border-4 border-slate-400/40 overflow-hidden shadow-2xl bg-slate-950 pointer-events-none">
+                        <canvas ref={minimapRef} width="190" height="190" className="w-full h-full block"></canvas>
+                    </div>
+
+                    {/* GUN SHOP MODAL */}
+                    {isShopOpen && (
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[480px] p-6 bg-slate-950/95 border-2 border-red-500/80 rounded-xl shadow-2xl backdrop-blur-lg flex flex-col gap-3">
+                            <h2 className="font-orbitron text-xl font-black text-red-500 text-center tracking-wide">{t.shopTitle}</h2>
+                            <div className="flex flex-col gap-2">
+                                {[
+                                    { id: 'smg_ammo', label: t.smgAmmo, cost: 100, qty: 100 },
+                                    { id: 'shotgun_ammo', label: t.shotgunAmmo, cost: 120, qty: 30 },
+                                    { id: 'rpg_ammo', label: t.rpgAmmo, cost: 250, qty: 5 },
+                                    { id: 'armor', label: t.armorRefill, cost: 150, qty: 100 },
+                                    { id: 'health', label: t.healthPack, cost: 100, qty: 100 }
+                                ].map(item => (
+                                    <div key={item.id} className="flex justify-between items-center bg-black/40 px-3 py-2 rounded border border-white/10">
+                                        <div className="flex flex-col">
+                                            <span className="font-orbitron text-xs font-bold text-white">{item.label}</span>
+                                            <span className="text-xs font-bold text-amber-400">${item.cost}</span>
+                                        </div>
+                                        <button onClick={() => window.buyShopItem(item.id, item.qty, item.cost)} className="px-3.5 py-1 bg-gradient-to-r from-emerald-600 to-green-500 hover:scale-105 text-white font-orbitron text-xs font-bold rounded transition transform">BUY</button>
+                                    </div>
+                                ))}
+                            </div>
+                            <button onClick={() => window.closeShopModal()} className="mt-2 py-2 bg-white/15 hover:bg-white/25 text-white font-orbitron text-xs font-bold rounded transition">{t.shopClose}</button>
+                        </div>
+                    )}
+
+                    {/* OVERLAY MODAL (WASTED / PAUSED) */}
+                    {(isGameOver || isPaused) && (
+                        <div className="absolute inset-0 z-50 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center">
+                            <h1 className={`font-orbitron text-6xl font-black tracking-widest mb-2 drop-shadow-lg ${isGameOver ? "text-red-500" : "text-amber-400"}`}>
+                                {isGameOver ? t.wasted : t.paused}
+                            </h1>
+                            <p className="text-lg text-slate-300 mb-6">{isGameOver ? t.wastedSub : t.pausedSub}</p>
+                            <button onClick={() => window.restartGameEngine()} className="px-8 py-3 bg-gradient-to-r from-red-600 to-red-800 hover:scale-105 text-white font-orbitron text-base font-bold rounded-full shadow-lg transition transform">
+                                {t.respawn}
+                            </button>
+                        </div>
+                    )}
+
+                    {/* MAIN GAME CANVAS */}
+                    <GameCanvas 
+                        canvasRef={canvasRef} 
+                        minimapRef={minimapRef}
+                        weather={weather}
+                        soundMuted={soundMuted}
+                        isPaused={isPaused}
+                        isGameOver={isGameOver}
+                        isShopOpen={isShopOpen}
+                        onStateUpdate={(st) => {
+                            setHealth(st.health);
+                            setArmor(st.armor);
+                            setMoney(st.money);
+                            setKills(st.kills);
+                            setWanted(st.wanted);
+                            setActiveCops(st.activeCops);
+                            setCurrentWeapon(st.currentWeapon);
+                            setAmmo(st.ammo);
+                            if (st.isGameOver !== undefined) setIsGameOver(st.isGameOver);
+                        }}
+                    />
+                </div>
+            );
         }
 
-        // --- SOUND ENGINE ---
-        class SoundEngine {
-            constructor() {
-                this.ctx = null;
-                this.muted = false;
-            }
-
-            init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            }
-
-            playGunshot(type) {
-                if (this.muted) return;
-                this.init();
-                if (!this.ctx) return;
-
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                const noise = this.ctx.createBufferSource();
-
-                const bufferSize = this.ctx.sampleRate * 0.1;
-                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const data = buffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-                noise.buffer = buffer;
-
-                if (type === 'Pistol') {
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(300, now);
-                    osc.frequency.exponentialRampToValueAtTime(40, now + 0.08);
-                    gain.gain.setValueAtTime(0.3, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.08);
-                } else if (type === 'SMG') {
-                    gain.gain.setValueAtTime(0.2, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
-                    noise.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    noise.start(now);
-                    noise.stop(now + 0.05);
-                } else if (type === 'Shotgun') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(180, now);
-                    osc.frequency.exponentialRampToValueAtTime(20, now + 0.2);
-                    gain.gain.setValueAtTime(0.5, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-                    noise.connect(gain);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    noise.start(now);
-                    osc.stop(now + 0.2);
-                    noise.stop(now + 0.2);
-                } else if (type === 'RPG' || type === 'Explosion') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(120, now);
-                    osc.frequency.exponentialRampToValueAtTime(15, now + 0.4);
-                    gain.gain.setValueAtTime(0.7, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-                    noise.connect(gain);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now);
-                    noise.start(now);
-                    osc.stop(now + 0.45);
-                    noise.stop(now + 0.45);
-                }
-            }
-
-            playCrash() {
-                if (this.muted) return;
-                this.init();
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(80, now);
-                osc.frequency.exponentialRampToValueAtTime(20, now + 0.15);
-                gain.gain.setValueAtTime(0.3, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.15);
-            }
-
-            playPickup() {
-                if (this.muted) return;
-                this.init();
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(587.33, now);
-                osc.frequency.setValueAtTime(880, now + 0.08);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.2);
-            }
-        }
-
-        const sounds = new SoundEngine();
-
-        function toggleAudio() {
-            sounds.muted = !sounds.muted;
-            const t = TRANSLATIONS[currentLang];
-            const btn = document.getElementById('audio-btn');
-            btn.innerText = sounds.muted ? t.soundOff : t.soundOn;
-        }
-
-        // --- WEATHER SYSTEM ---
-        let weatherMode = 'DAY';
-        let raindrops = [];
-        for (let i = 0; i < 140; i++) {
-            raindrops.push({ x: Math.random() * 1280, y: Math.random() * 800, len: 12 + Math.random() * 10, speed: 12 + Math.random() * 6 });
-        }
-
-        function toggleWeather() {
-            if (weatherMode === 'DAY') weatherMode = 'NIGHT';
-            else if (weatherMode === 'NIGHT') weatherMode = 'RAIN';
-            else weatherMode = 'DAY';
-
-            const btn = document.getElementById('weather-btn');
-            const t = TRANSLATIONS[currentLang];
-            btn.innerText = weatherMode === 'DAY' ? t.day : weatherMode === 'NIGHT' ? t.night : t.rain;
-        }
-
-        // --- GAME INITIALIZATION ---
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        const minimapCanvas = document.getElementById('minimapCanvas');
-        const mCtx = minimapCanvas.getContext('2d');
-        const flashOverlay = document.getElementById('damage-flash');
-
-        const WORLD_SIZE = 6000;
-        let camera = { x: 0, y: 0, width: canvas.width, height: canvas.height, shake: 0 };
-        let isPaused = false;
-        let isGameOver = false;
-        let isShopOpen = false;
-
-        let keys = {};
-        let mouse = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
-
-        window.addEventListener('keydown', e => {
-            const k = e.key.toLowerCase();
-            keys[k] = true;
-            if (k === 'f') toggleVehicle();
-            if (k === 'e') toggleShopNearby();
-            if (k === '1') selectWeapon('Pistol');
-            if (k === '2') selectWeapon('SMG');
-            if (k === '3') selectWeapon('Shotgun');
-            if (k === '4') selectWeapon('RPG');
-            if (k === '5') selectWeapon('Grenade');
-            if (k === 'p' || k === 'escape') togglePause();
-            if (k === 'm') toggleAudio();
-        });
-        window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-
-        canvas.addEventListener('mousemove', e => {
-            const rect = canvas.getBoundingClientRect();
-            mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
-            mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
-        });
-        canvas.addEventListener('mousedown', () => {
-            sounds.init();
-            mouse.down = true;
-        });
-        window.addEventListener('mouseup', () => mouse.down = false);
-        window.addEventListener('wheel', e => {
-            const weapons = ['Pistol', 'SMG', 'Shotgun', 'RPG', 'Grenade'];
-            let idx = weapons.indexOf(player.currentWeapon);
-            if (e.deltaY > 0) idx = (idx + 1) % weapons.length;
-            else idx = (idx - 1 + weapons.length) % weapons.length;
-            selectWeapon(weapons[idx]);
-        });
-
-        // WEAPONS DEFINITIONS
-        const WEAPONS = {
-            'Pistol': { name: 'Pistol', fireRate: 14, damage: 30, speed: 14, spread: 0.02, auto: false, ammo: Infinity },
-            'SMG': { name: 'SMG', fireRate: 6, damage: 16, speed: 14, spread: 0.07, auto: true, ammo: 200 },
-            'Shotgun': { name: 'Shotgun', fireRate: 35, damage: 20, speed: 12, spread: 0.18, pellets: 6, auto: false, ammo: 40 },
-            'RPG': { name: 'RPG', fireRate: 50, damage: 150, speed: 9, spread: 0.01, explosive: true, auto: false, ammo: 10 },
-            'Grenade': { name: 'Grenade', fireRate: 40, damage: 120, speed: 8, isThrowable: true, auto: false, ammo: 8 }
-        };
-
-        // --- PLAYER OBJECT ---
-        let player = {
-            x: 2400, y: 2400, radius: 13, speed: 2.5, angle: 0,
-            health: 100, maxHealth: 100, armor: 50, maxArmor: 100,
-            inCar: false, car: null,
-            currentWeapon: 'SMG', shootCooldown: 0,
-            money: 350, kills: 0
-        };
-
-        let wantedLevel = 0;
-        let wantedTimer = 0;
-
-        // --- MAP ENVIRONMENT SETUP ---
-        const river = { x: 2850, y: 0, width: 300, height: WORLD_SIZE };
-        const bridges = [
-            { x: 2800, y: 1200, width: 400, height: 140 },
-            { x: 2800, y: 3000, width: 400, height: 140 },
-            { x: 2800, y: 4800, width: 400, height: 140 }
-        ];
-
-        const airport = {
-            x: 3400, y: 4400, width: 2000, height: 1200,
-            runwayX: 3600, runwayY: 4800, runwayWidth: 1600, runwayHeight: 180,
-            terminal: { x: 3500, y: 4500, width: 400, height: 220 }
-        };
-
-        const beach = { sandX: 5350, oceanX: 5550, width: 650, height: WORLD_SIZE };
-        const militaryBase = { x: 500, y: 3200, width: 1000, height: 900 };
-        const hospital = { x: 2000, y: 3400, width: 350, height: 350 };
-        const parks = [
-            { x: 500, y: 500, width: 800, height: 800 },
-            { x: 4400, y: 600, width: 900, height: 900 },
-            { x: 600, y: 4400, width: 800, height: 700 }
-        ];
-
-        // Traffic Light Signals at Intersections
-        let trafficLights = [];
-        const GRID_STEPS = 600;
-        for (let ix = GRID_STEPS; ix < WORLD_SIZE; ix += GRID_STEPS) {
-            for (let iy = GRID_STEPS; iy < WORLD_SIZE; iy += GRID_STEPS) {
-                trafficLights.push({ x: ix, y: iy, state: 'GREEN', timer: Math.floor(Math.random() * 200) });
-            }
-        }
-
-        let buildings = [];
-        for (let bx = 150; bx < WORLD_SIZE - 400; bx += GRID_STEPS) {
-            for (let by = 150; by < WORLD_SIZE - 400; by += GRID_STEPS) {
-                if (bx + 320 > river.x && bx < river.x + river.width) continue;
-                if (bx + 320 > airport.x && bx < airport.x + airport.width && by + 320 > airport.y && by < airport.y + airport.height) continue;
-                if (bx + 320 > militaryBase.x && bx < militaryBase.x + militaryBase.width && by + 320 > militaryBase.y && by < militaryBase.y + militaryBase.height) continue;
-                if (bx > 5200) continue;
-                let insidePark = parks.some(p => bx + 300 > p.x && bx < p.x + p.width && by + 300 > p.y && by < p.y + p.height);
-                if (insidePark) continue;
-
-                buildings.push({
-                    x: bx, y: by, width: 320, height: 320,
-                    color: '#1f2535', roofColor: '#141824',
-                    hasHelipad: (bx + by) % 1200 === 0
-                });
-            }
-        }
-
-        let suburbanHouses = [];
-        for (let hx = 3500; hx < 4200; hx += 180) {
-            for (let hy = 2000; hy < 2800; hy += 180) {
-                suburbanHouses.push({
-                    x: hx, y: hy, width: 110, height: 110, color: '#2c3e50', roofColor: '#c0392b'
-                });
-            }
-        }
-
-        let garages = [
-            { x: 1200, y: 2200, width: 90, height: 100, color: '#f39c12', label: "PAY 'N' SPRAY" },
-            { x: 4800, y: 2200, width: 90, height: 100, color: '#f39c12', label: "PAY 'N' SPRAY" }
-        ];
-
-        let gunShops = [
-            { x: 1800, y: 1500, width: 90, height: 100, color: '#e74c3c', label: "AMMU-NATION" },
-            { x: 3800, y: 1500, width: 90, height: 100, color: '#e74c3c', label: "AMMU-NATION" },
-            { x: 1500, y: 4500, width: 90, height: 100, color: '#e74c3c', label: "AMMU-NATION" }
-        ];
-
-        const CAR_TYPES = [
-            { name: 'Sedan', width: 40, height: 78, maxSpeed: 4.8, accel: 0.12, color: '#2980b9' },
-            { name: 'Sports Car', width: 42, height: 82, maxSpeed: 6.4, accel: 0.16, color: '#e74c3c' },
-            { name: 'Armored Truck', width: 48, height: 92, maxSpeed: 3.8, accel: 0.08, color: '#34495e' },
-            { name: 'Police Cruiser', width: 42, height: 80, maxSpeed: 4.8, accel: 0.12, color: '#111111', isPolice: true }
-        ];
-
-        let cars = [];
-        function spawnCars() {
-            cars = [];
-            for (let i = 0; i < 35; i++) {
-                const type = CAR_TYPES[i % 3];
-                let x = 300 + (i % 7) * 800;
-                let y = 300 + Math.floor(i / 7) * 1100;
-                if (x > river.x && x < river.x + river.width) x += 400;
-
-                cars.push({
-                    x, y, width: type.width, height: type.height, angle: Math.PI / 2,
-                    speed: 0, maxSpeed: type.maxSpeed, accel: type.accel, color: type.color,
-                    health: 100, maxHealth: 100, isPolice: false, typeName: type.name,
-                    driver: null, siren: false
-                });
-            }
-        }
-        spawnCars();
-
-        let pedestrians = [];
-        let bullets = [];
-        let particles = [];
-        let bloodDecals = [];
-        let floatingTexts = [];
-        let pickups = [];
-
-        function selectWeapon(wName) {
-            if (WEAPONS[wName]) {
-                player.currentWeapon = wName;
-                document.getElementById('weapon-name').innerText = wName;
-                const ammo = WEAPONS[wName].ammo;
-                document.getElementById('ammo-count').innerText = ammo === Infinity ? '∞ AMMO' : `${ammo} AMMO`;
-            }
-        }
-
-        function triggerFlash(color = 'rgba(255, 0, 0, 0.25)') {
-            flashOverlay.style.background = color;
-            setTimeout(() => { flashOverlay.style.background = 'rgba(255, 0, 0, 0)'; }, 100);
-        }
-
-        function addFloatingText(text, x, y, color = '#fff') {
-            floatingTexts.push({ text, x, y, alpha: 1, color });
-        }
-
-        function addWanted(amount) {
-            wantedLevel = Math.min(5, wantedLevel + amount);
-            wantedTimer = 800;
-            updateWantedUI();
-        }
-
-        function updateWantedUI() {
-            const stars = document.querySelectorAll('#wanted-stars .star');
-            const numStars = Math.floor(wantedLevel);
-            stars.forEach((star, idx) => {
-                if (idx < numStars) star.classList.add('active');
-                else star.classList.remove('active');
-            });
-
-            const activeCopsCount = pedestrians.filter(p => p.isCop).length + cars.filter(c => c.isPolice).length;
-            const policeText = document.getElementById('police-count-text');
-            const t = TRANSLATIONS[currentLang];
-            if (policeText) {
-                policeText.innerText = `${t.policeActive}: ${activeCopsCount} / ${numStars}`;
-            }
-        }
-
-        function updateUI() {
-            const t = TRANSLATIONS[currentLang];
-            document.getElementById('health-bar').style.width = `${Math.max(0, (player.health / player.maxHealth) * 100)}%`;
-            document.getElementById('health-text').innerText = `${t.health} ${Math.max(0, Math.floor(player.health))}`;
-            document.getElementById('armor-bar').style.width = `${Math.max(0, (player.armor / player.maxArmor) * 100)}%`;
-            document.getElementById('armor-text').innerText = `${t.armor} ${Math.max(0, Math.floor(player.armor))}`;
-            document.getElementById('money-display').innerText = `$${player.money}`;
-            document.getElementById('score-display').innerText = `${t.kills}: ${player.kills}`;
-            updateWantedUI();
-        }
-
-        function toggleVehicle() {
-            if (!player.inCar) {
-                let closest = null;
-                let minDist = 75;
-                for (let car of cars) {
-                    let dist = Math.hypot(car.x - player.x, car.y - player.y);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        closest = car;
-                    }
-                }
-                if (closest && closest.health > 0) {
-                    player.inCar = true;
-                    player.car = closest;
-                    closest.driver = player;
-                    addFloatingText("DRIVING " + closest.typeName.toUpperCase(), player.x, player.y - 20, '#3498db');
-                }
-            } else {
-                player.x = player.car.x + Math.cos(player.car.angle + Math.PI / 2) * 50;
-                player.y = player.car.y + Math.sin(player.car.angle + Math.PI / 2) * 50;
-                player.car.driver = null;
-                player.inCar = false;
-                player.car = null;
-            }
-        }
-
-        // --- SHOP CONTROLLER ---
-        function toggleShopNearby() {
-            let nearShop = gunShops.some(s => Math.hypot(player.x - (s.x + s.width/2), player.y - (s.y + s.height/2)) < 120);
-            if (nearShop) {
-                isShopOpen = !isShopOpen;
-                document.getElementById('shop-modal').classList.toggle('active', isShopOpen);
-            }
-        }
-
-        function closeShop() {
-            isShopOpen = false;
-            document.getElementById('shop-modal').classList.remove('active');
-        }
-
-        function buyItem(itemType, qty, cost) {
-            if (player.money >= cost) {
-                player.money -= cost;
-                sounds.playPickup();
-                if (itemType === 'smg_ammo') WEAPONS['SMG'].ammo += qty;
-                else if (itemType === 'shotgun_ammo') WEAPONS['Shotgun'].ammo += qty;
-                else if (itemType === 'rpg_ammo') WEAPONS['RPG'].ammo += qty;
-                else if (itemType === 'armor') player.armor = player.maxArmor;
-                else if (itemType === 'health') player.health = player.maxHealth;
-
-                selectWeapon(player.currentWeapon);
-                addFloatingText("PURCHASED!", player.x, player.y - 30, '#2ecc71');
-            } else {
-                addFloatingText("NOT ENOUGH CASH!", player.x, player.y - 30, '#e74c3c');
-            }
-        }
-
-        // --- ENVIRONMENT & COLLISION LOGIC ---
-        function checkBuildingCollision(x, y, radius) {
-            for (let b of buildings) {
-                if (x + radius > b.x && x - radius < b.x + b.width &&
-                    y + radius > b.y && y - radius < b.y + b.height) {
-                    return b;
-                }
-            }
-            for (let h of suburbanHouses) {
-                if (x + radius > h.x && x - radius < h.x + h.width &&
-                    y + radius > h.y && y - radius < h.y + h.height) {
-                    return h;
-                }
-            }
-            if (x + radius > hospital.x && x - radius < hospital.x + hospital.width &&
-                y + radius > hospital.y && y - radius < hospital.y + hospital.height) {
-                return hospital;
-            }
-            if (x + radius > airport.terminal.x && x - radius < airport.terminal.x + airport.terminal.width &&
-                y + radius > airport.terminal.y && y - radius < airport.terminal.y + airport.terminal.height) {
-                return airport.terminal;
-            }
-            return null;
-        }
-
-        function isWaterTile(x, y) {
-            if (x > river.x && x < river.x + river.width) {
-                let onBridge = bridges.some(b => x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height);
-                return !onBridge;
-            }
-            if (x > beach.oceanX) return true;
-            return false;
-        }
-
-        function resolveBuildingCollision(entity, radius) {
-            const b = checkBuildingCollision(entity.x, entity.y, radius);
-            if (b) {
-                let overlapLeft = (entity.x + radius) - b.x;
-                let overlapRight = (b.x + b.width) - (entity.x - radius);
-                let overlapTop = (entity.y + radius) - b.y;
-                let overlapBottom = (b.y + b.height) - (entity.y - radius);
-
-                let minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
-                if (minOverlap === overlapLeft) entity.x = b.x - radius;
-                else if (minOverlap === overlapRight) entity.x = b.x + b.width + radius;
-                else if (minOverlap === overlapTop) entity.y = b.y - radius;
-                else if (minOverlap === overlapBottom) entity.y = b.y + b.height + radius;
-                return true;
-            }
-            return false;
-        }
-
-        function spawnExplosion(x, y, radius = 60, maxDamage = 120) {
-            sounds.playGunshot('Explosion');
-            camera.shake = 18;
-
-            for (let i = 0; i < 30; i++) {
-                let ang = Math.random() * Math.PI * 2;
-                let spd = 2 + Math.random() * 6;
-                particles.push({
-                    x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-                    life: 30 + Math.random() * 20, maxLife: 50,
-                    size: 8 + Math.random() * 12, color: ['#f1c40f', '#e67e22', '#e74c3c', '#7f8c8d'][Math.floor(Math.random() * 4)]
-                });
-            }
-
-            let distPlayer = Math.hypot(player.x - x, player.y - y);
-            if (distPlayer < radius) {
-                let dmg = Math.floor(maxDamage * (1 - distPlayer / radius));
-                applyDamageToPlayer(dmg);
-            }
-
-            for (let ped of pedestrians) {
-                let d = Math.hypot(ped.x - x, ped.y - y);
-                if (d < radius) {
-                    ped.health -= Math.floor(maxDamage * (1 - d / radius));
-                }
-            }
-
-            for (let car of cars) {
-                let d = Math.hypot(car.x - x, car.y - y);
-                if (d < radius + 30) {
-                    car.health -= Math.floor(maxDamage * (1 - d / (radius + 30)));
-                }
-            }
-        }
-
-        function applyDamageToPlayer(amount) {
-            triggerFlash();
-            sounds.playCrash();
-            if (player.armor > 0) {
-                let armorDmg = Math.min(player.armor, amount);
-                player.armor -= armorDmg;
-                amount -= armorDmg;
-            }
-            if (amount > 0) {
-                player.health -= amount;
-            }
-
-            if (player.health <= 0 && !isGameOver) {
-                player.health = 0;
-                const t = TRANSLATIONS[currentLang];
-                triggerGameOver(t.wasted, t.wastedSub);
-            }
-        }
-
-        // --- UPDATE LOOP ---
-        function update() {
-            if (isPaused || isGameOver) return;
-
-            if (camera.shake > 0) camera.shake *= 0.88;
-
-            if (wantedTimer > 0) {
-                wantedTimer--;
-            } else if (wantedLevel > 0) {
-                wantedLevel -= 0.0015;
-                if (wantedLevel < 0) wantedLevel = 0;
-                updateWantedUI();
-            }
-
-            // Update Traffic Light Cycles
-            for (let tl of trafficLights) {
-                tl.timer++;
-                if (tl.timer > 300) {
-                    tl.state = tl.state === 'GREEN' ? 'YELLOW' : tl.state === 'YELLOW' ? 'RED' : 'GREEN';
-                    tl.timer = 0;
-                }
-            }
-
-            // Military Base check
-            if (player.x > militaryBase.x && player.x < militaryBase.x + militaryBase.width &&
-                player.y > militaryBase.y && player.y < militaryBase.y + militaryBase.height) {
-                if (wantedLevel < 3) {
-                    addWanted(3 - wantedLevel);
-                    addFloatingText("MILITARY BASE RESTRICTED AREA!", player.x, player.y - 30, '#e74c3c');
-                }
-            }
-
-            // Water check
-            if (isWaterTile(player.x, player.y)) {
-                if (player.inCar) {
-                    addFloatingText("VEHICLE SUNK!", player.x, player.y - 30, '#3498db');
-                    player.inCar = false;
-                    player.car = null;
-                }
-                player.speed = 1.0;
-            } else {
-                player.speed = 2.5;
-            }
-
-            // Movement
-            if (player.inCar) {
-                let car = player.car;
-
-                if (car.health <= 0) {
-                    spawnExplosion(car.x, car.y, 80, 150);
-                    player.inCar = false;
-                    player.car = null;
-                    car.driver = null;
-                    applyDamageToPlayer(100);
-                } else {
-                    if (keys['a'] || keys['arrowleft']) car.angle -= 0.04 * (car.speed / car.maxSpeed);
-                    if (keys['d'] || keys['arrowright']) car.angle += 0.04 * (car.speed / car.maxSpeed);
-
-                    if (keys['w'] || keys['arrowup']) {
-                        if (car.speed < car.maxSpeed) car.speed += car.accel;
-                    } else if (keys['s'] || keys['arrowdown']) {
-                        if (car.speed > -car.maxSpeed / 2) car.speed -= car.accel;
-                    } else {
-                        car.speed *= 0.94;
-                    }
-
-                    if (keys[' ']) car.speed *= 0.88;
-
-                    let nextX = car.x + Math.cos(car.angle - Math.PI / 2) * car.speed;
-                    let nextY = car.y + Math.sin(car.angle - Math.PI / 2) * car.speed;
-
-                    if (checkBuildingCollision(nextX, nextY, 22)) {
-                        car.speed = -car.speed * 0.4;
-                        car.health -= Math.abs(car.speed) * 3;
-                        sounds.playCrash();
-                        camera.shake = 6;
-                    } else {
-                        car.x = nextX;
-                        car.y = nextY;
-                    }
-
-                    car.x = Math.max(60, Math.min(WORLD_SIZE - 60, car.x));
-                    car.y = Math.max(60, Math.min(WORLD_SIZE - 60, car.y));
-
-                    player.x = car.x;
-                    player.y = car.y;
-
-                    for (let g of garages) {
-                        if (car.x > g.x && car.x < g.x + g.width && car.y > g.y && car.y < g.y + g.height) {
-                            if (wantedLevel > 0 || car.health < car.maxHealth) {
-                                wantedLevel = 0;
-                                updateWantedUI();
-                                car.health = car.maxHealth;
-                                player.health = player.maxHealth;
-                                car.color = ['#9b59b6', '#1abc9c', '#f1c40f', '#e67e22', '#2ecc71'][Math.floor(Math.random() * 5)];
-                                sounds.playPickup();
-                                addFloatingText("REPAIRED & WANTED RESET!", player.x, player.y - 40, '#2ecc71');
-                            }
-                        }
-                    }
-                }
-            } else {
-                let dx = 0, dy = 0;
-                if (keys['w'] || keys['arrowup']) dy -= 1;
-                if (keys['s'] || keys['arrowdown']) dy += 1;
-                if (keys['a'] || keys['arrowleft']) dx -= 1;
-                if (keys['d'] || keys['arrowright']) dx += 1;
-
-                if (dx !== 0 || dy !== 0) {
-                    let len = Math.hypot(dx, dy);
-                    player.x += (dx / len) * player.speed;
-                    player.y += (dy / len) * player.speed;
-                }
-
-                resolveBuildingCollision(player, player.radius);
-
-                player.x = Math.max(20, Math.min(WORLD_SIZE - 20, player.x));
-                player.y = Math.max(20, Math.min(WORLD_SIZE - 20, player.y));
-
-                mouse.worldX = mouse.x + camera.x;
-                mouse.worldY = mouse.y + camera.y;
-                player.angle = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
-
-                let nearShop = gunShops.some(s => Math.hypot(player.x - (s.x + s.width/2), player.y - (s.y + s.height/2)) < 120);
-                const t = TRANSLATIONS[currentLang];
-                if (nearShop && !isShopOpen) {
-                    document.getElementById('mission-text').innerText = t.shopPrompt;
-                }
-
-                // --- SHOOTING CONTROLLER ---
-                if (player.shootCooldown > 0) player.shootCooldown--;
-                const w = WEAPONS[player.currentWeapon];
-
-                if (mouse.down && player.shootCooldown === 0 && !isShopOpen) {
-                    if (w.ammo > 0) {
-                        if (w.ammo !== Infinity) w.ammo--;
-                        selectWeapon(player.currentWeapon);
-
-                        sounds.playGunshot(w.name);
-                        camera.shake = w.name === 'Shotgun' ? 5 : w.name === 'RPG' ? 10 : 2;
-
-                        // Trigger Civilian Panic AI nearby
-                        for (let ped of pedestrians) {
-                            if (!ped.isCop && Math.hypot(ped.x - player.x, ped.y - player.y) < 400) {
-                                ped.panic = true;
-                                ped.speed = 2.2; // Panic sprint
-                                ped.angle = Math.atan2(ped.y - player.y, ped.x - player.x); // Run away
-                            }
-                        }
-
-                        if (w.name === 'Shotgun') {
-                            for (let p = 0; p < w.pellets; p++) {
-                                let ang = player.angle + (Math.random() - 0.5) * w.spread;
-                                bullets.push({
-                                    x: player.x + Math.cos(player.angle) * 16,
-                                    y: player.y + Math.sin(player.angle) * 16,
-                                    vx: Math.cos(ang) * w.speed, vy: Math.sin(ang) * w.speed,
-                                    damage: w.damage, isPlayer: true, life: 35
-                                });
-                            }
-                        } else if (w.name === 'RPG') {
-                            bullets.push({
-                                x: player.x + Math.cos(player.angle) * 18,
-                                y: player.y + Math.sin(player.angle) * 18,
-                                vx: Math.cos(player.angle) * w.speed, vy: Math.sin(player.angle) * w.speed,
-                                damage: w.damage, isPlayer: true, isRocket: true, life: 80
-                            });
-                        } else {
-                            let ang = player.angle + (Math.random() - 0.5) * w.spread;
-                            bullets.push({
-                                x: player.x + Math.cos(player.angle) * 16,
-                                y: player.y + Math.sin(player.angle) * 16,
-                                vx: Math.cos(ang) * w.speed, vy: Math.sin(ang) * w.speed,
-                                damage: w.damage, isPlayer: true, life: 55
-                            });
-                        }
-
-                        player.shootCooldown = w.fireRate;
-                        addWanted(0.03);
-                    }
-                }
-            }
-
-            let targetCamX = player.x - camera.width / 2;
-            let targetCamY = player.y - camera.height / 2;
-            camera.x += (targetCamX - camera.x) * 0.12;
-            camera.y += (targetCamY - camera.y) * 0.12;
-            camera.x = Math.max(0, Math.min(WORLD_SIZE - camera.width, camera.x));
-            camera.y = Math.max(0, Math.min(WORLD_SIZE - camera.height, camera.y));
-
-            // --- BULLETS UPDATE ---
-            for (let i = bullets.length - 1; i >= 0; i--) {
-                let b = bullets[i];
-                b.x += b.vx;
-                b.y += b.vy;
-                b.life--;
-
-                if (b.isRocket) {
-                    particles.push({
-                        x: b.x, y: b.y, vx: (Math.random() - 0.5), vy: (Math.random() - 0.5),
-                        life: 20, maxLife: 20, size: 6, color: '#7f8c8d'
+        // --- GAME CANVAS & ENHANCED DRIVING PHYSICS ENGINE ---
+        function GameCanvas({ canvasRef, minimapRef, weather, soundMuted, isPaused, isGameOver, isShopOpen, onStateUpdate }) {
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                const minimapCanvas = minimapRef.current;
+                const mCtx = minimapCanvas.getContext('2d');
+
+                const WORLD_SIZE = 6000;
+                let camera = { x: 0, y: 0, width: canvas.width, height: canvas.height, shake: 0 };
+
+                let keys = {};
+                let mouse = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
+
+                const onKeyDown = e => {
+                    const k = e.key.toLowerCase();
+                    keys[k] = true;
+                    if (k === 'f') toggleVehicle();
+                    if (k === 'e') toggleShopNearby();
+                    if (k === '1') selectWeapon('Pistol');
+                    if (k === '2') selectWeapon('SMG');
+                    if (k === '3') selectWeapon('Shotgun');
+                    if (k === '4') selectWeapon('RPG');
+                    if (k === '5') selectWeapon('Grenade');
+                };
+                const onKeyUp = e => keys[e.key.toLowerCase()] = false;
+
+                window.addEventListener('keydown', onKeyDown);
+                window.addEventListener('keyup', onKeyUp);
+
+                // WEAPONS DEFINITIONS
+                const WEAPONS = {
+                    'Pistol': { name: 'Pistol', fireRate: 14, damage: 30, speed: 14, spread: 0.02, auto: false, ammo: Infinity },
+                    'SMG': { name: 'SMG', fireRate: 6, damage: 16, speed: 14, spread: 0.07, auto: true, ammo: 200 },
+                    'Shotgun': { name: 'Shotgun', fireRate: 35, damage: 20, speed: 12, spread: 0.18, pellets: 6, auto: false, ammo: 40 },
+                    'RPG': { name: 'RPG', fireRate: 50, damage: 150, speed: 9, spread: 0.01, explosive: true, auto: false, ammo: 10 },
+                    'Grenade': { name: 'Grenade', fireRate: 40, damage: 120, speed: 8, isThrowable: true, auto: false, ammo: 8 }
+                };
+
+                let player = {
+                    x: 2400, y: 2400, radius: 13, speed: 2.5, angle: 0,
+                    health: 100, maxHealth: 100, armor: 50, maxArmor: 100,
+                    inCar: false, car: null,
+                    currentWeapon: 'SMG', shootCooldown: 0,
+                    money: 350, kills: 0
+                };
+
+                let wantedLevel = 0;
+                let wantedTimer = 0;
+
+                // MAP LOCATIONS
+                const river = { x: 2850, y: 0, width: 300, height: WORLD_SIZE };
+                const bridges = [
+                    { x: 2800, y: 1200, width: 400, height: 140 },
+                    { x: 2800, y: 3000, width: 400, height: 140 },
+                    { x: 2800, y: 4800, width: 400, height: 140 }
+                ];
+                const airport = {
+                    x: 3400, y: 4400, width: 2000, height: 1200,
+                    runwayX: 3600, runwayY: 4800, runwayWidth: 1600, runwayHeight: 180,
+                    terminal: { x: 3500, y: 4500, width: 400, height: 220 }
+                };
+                const beach = { sandX: 5350, oceanX: 5550, width: 650, height: WORLD_SIZE };
+                const militaryBase = { x: 500, y: 3200, width: 1000, height: 900 };
+                const hospital = { x: 2000, y: 3400, width: 350, height: 350 };
+                const parks = [
+                    { x: 500, y: 500, width: 800, height: 800 },
+                    { x: 4400, y: 600, width: 900, height: 900 },
+                    { x: 600, y: 4400, width: 800, height: 700 }
+                ];
+
+                const CAR_TYPES = [
+                    { name: 'Sedan', width: 40, height: 78, maxSpeed: 4.8, accel: 0.12, color: '#2980b9' },
+                    { name: 'Sports Car', width: 42, height: 82, maxSpeed: 6.4, accel: 0.16, color: '#e74c3c' },
+                    { name: 'Armored Truck', width: 48, height: 92, maxSpeed: 3.8, accel: 0.08, color: '#34495e' },
+                    { name: 'Police Cruiser', width: 42, height: 80, maxSpeed: 4.8, accel: 0.12, color: '#111111', isPolice: true }
+                ];
+
+                let cars = [];
+                for (let i = 0; i < 35; i++) {
+                    const type = CAR_TYPES[i % 3];
+                    let x = 300 + (i % 7) * 800;
+                    let y = 300 + Math.floor(i / 7) * 1100;
+                    if (x > river.x && x < river.x + river.width) x += 400;
+
+                    cars.push({
+                        x, y, width: type.width, height: type.height, angle: Math.PI / 2,
+                        speed: 0, maxSpeed: type.maxSpeed, accel: type.accel, color: type.color,
+                        health: 100, maxHealth: 100, isPolice: false, typeName: type.name,
+                        driver: null, siren: false, isNitro: false
                     });
                 }
 
-                if (checkBuildingCollision(b.x, b.y, 4)) {
-                    // Bullet impact sparks
-                    for (let s = 0; s < 4; s++) {
-                        particles.push({
-                            x: b.x, y: b.y,
-                            vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4,
-                            life: 12, maxLife: 12, size: 3, color: '#f1c40f'
-                        });
-                    }
-                    if (b.isRocket) spawnExplosion(b.x, b.y, 90, 150);
-                    bullets.splice(i, 1);
-                    continue;
+                let pedestrians = [];
+                let bullets = [];
+                let particles = [];
+                let bloodDecals = [];
+                let floatingTexts = [];
+                let pickups = [];
+
+                function selectWeapon(wName) {
+                    if (WEAPONS[wName]) player.currentWeapon = wName;
                 }
 
-                if (b.life <= 0) {
-                    if (b.isRocket) spawnExplosion(b.x, b.y, 90, 150);
-                    bullets.splice(i, 1);
-                    continue;
-                }
-
-                if (b.isPlayer) {
-                    for (let ped of pedestrians) {
-                        if (Math.hypot(ped.x - b.x, ped.y - b.y) < ped.radius + 4) {
-                            ped.health -= b.damage;
-                            addFloatingText(`-${b.damage}`, ped.x, ped.y - 15, '#e74c3c');
-                            // Blood Splatter Decal
-                            bloodDecals.push({ x: ped.x, y: ped.y, size: 6 + Math.random() * 8 });
-                            addWanted(0.25);
-                            if (b.isRocket) spawnExplosion(b.x, b.y, 80, 150);
-                            bullets.splice(i, 1);
-                            break;
+                function toggleVehicle() {
+                    if (!player.inCar) {
+                        let closest = null;
+                        let minDist = 75;
+                        for (let car of cars) {
+                            let dist = Math.hypot(car.x - player.x, car.y - player.y);
+                            if (dist < minDist) { minDist = dist; closest = car; }
                         }
-                    }
-                } else {
-                    if (Math.hypot(player.x - b.x, player.y - b.y) < player.radius + 4) {
-                        applyDamageToPlayer(b.damage);
-                        addFloatingText(`-${b.damage}`, player.x, player.y - 15, '#ff3333');
-                        bullets.splice(i, 1);
-                    }
-                }
-            }
-
-            // --- PEDESTRIANS & POLICE AI ---
-            for (let ped of pedestrians) {
-                ped.timer++;
-                if (!ped.isCop && !ped.panic && ped.timer > 140) {
-                    ped.angle += (Math.random() - 0.5) * 1.5;
-                    ped.timer = 0;
-                }
-                ped.x += Math.cos(ped.angle) * ped.speed;
-                ped.y += Math.sin(ped.angle) * ped.speed;
-
-                resolveBuildingCollision(ped, ped.radius);
-
-                for (let car of cars) {
-                    if (Math.abs(car.speed) > 2.0 && Math.hypot(car.x - ped.x, car.y - ped.y) < 25) {
-                        ped.health = 0;
-                        bloodDecals.push({ x: ped.x, y: ped.y, size: 14 });
-                        addFloatingText("RUN OVER!", ped.x, ped.y - 20, '#e74c3c');
-                        if (car.driver === player) addWanted(0.4);
+                        if (closest && closest.health > 0) {
+                            player.inCar = true;
+                            player.car = closest;
+                            closest.driver = player;
+                        }
+                    } else {
+                        player.x = player.car.x + Math.cos(player.car.angle + Math.PI / 2) * 50;
+                        player.y = player.car.y + Math.sin(player.car.angle + Math.PI / 2) * 50;
+                        player.car.driver = null;
+                        player.inCar = false;
+                        player.car = null;
                     }
                 }
-            }
 
-            for (let i = pedestrians.length - 1; i >= 0; i--) {
-                let p = pedestrians[i];
-                if (p.health <= 0) {
-                    player.kills++;
-                    let cashVal = Math.floor(25 + Math.random() * 50);
-                    pickups.push({ x: p.x, y: p.y, type: 'cash', val: cashVal });
-                    pedestrians.splice(i, 1);
-                }
-            }
-
-            const civilianPeds = pedestrians.filter(p => !p.isCop);
-            while (civilianPeds.length < 35) {
-                let newPed = {
-                    x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE,
-                    radius: 12, speed: 0.7 + Math.random() * 0.5, angle: Math.random() * Math.PI * 2,
-                    timer: 0, health: 40, maxHealth: 40, isCop: false, panic: false
+                window.buyShopItem = (itemType, qty, cost) => {
+                    if (player.money >= cost) {
+                        player.money -= cost;
+                        if (itemType === 'smg_ammo') WEAPONS['SMG'].ammo += qty;
+                        else if (itemType === 'shotgun_ammo') WEAPONS['Shotgun'].ammo += qty;
+                        else if (itemType === 'rpg_ammo') WEAPONS['RPG'].ammo += qty;
+                        else if (itemType === 'armor') player.armor = player.maxArmor;
+                        else if (itemType === 'health') player.health = player.maxHealth;
+                    }
                 };
-                if (!isWaterTile(newPed.x, newPed.y)) {
-                    pedestrians.push(newPed);
-                    civilianPeds.push(newPed);
-                }
-            }
 
-            // POLICE CAPPING SYSTEM (1 Wanted = 1 Cop)
-            const targetPoliceCount = Math.floor(wantedLevel);
-            let activeFootCops = pedestrians.filter(p => p.isCop);
-            let activePoliceCars = cars.filter(c => c.isPolice);
-            let totalActivePolice = activeFootCops.length + activePoliceCars.length;
+                window.closeShopModal = () => {
+                    window.dispatchEvent(new CustomEvent('closeShop'));
+                };
 
-            if (totalActivePolice > targetPoliceCount) {
-                let excess = totalActivePolice - targetPoliceCount;
-                activeFootCops.sort((a, b) => Math.hypot(b.x - player.x, b.y - player.y) - Math.hypot(a.x - player.x, a.y - player.y));
-                while (excess > 0 && activeFootCops.length > 0) {
-                    let copToRemove = activeFootCops.shift();
-                    let idx = pedestrians.indexOf(copToRemove);
-                    if (idx !== -1) pedestrians.splice(idx, 1);
-                    excess--;
-                }
-                activePoliceCars.sort((a, b) => Math.hypot(b.x - player.x, b.y - player.y) - Math.hypot(a.x - player.x, a.y - player.y));
-                while (excess > 0 && activePoliceCars.length > 0) {
-                    let carToRemove = activePoliceCars.shift();
-                    let idx = cars.indexOf(carToRemove);
-                    if (idx !== -1) cars.splice(idx, 1);
-                    excess--;
-                }
-            } else if (totalActivePolice < targetPoliceCount) {
-                let needed = targetPoliceCount - totalActivePolice;
-                for (let i = 0; i < needed; i++) {
-                    let spawnAngle = Math.random() * Math.PI * 2;
-                    let spawnDist = 650 + Math.random() * 200;
-                    let spawnX = Math.max(60, Math.min(WORLD_SIZE - 60, player.x + Math.cos(spawnAngle) * spawnDist));
-                    let spawnY = Math.max(60, Math.min(WORLD_SIZE - 60, player.y + Math.sin(spawnAngle) * spawnDist));
+                window.restartGameEngine = () => {
+                    player.health = 100; player.armor = 50; player.x = 2400; player.y = 2400;
+                    player.inCar = false; player.car = null; wantedLevel = 0; wantedTimer = 0;
+                    bullets = []; particles = []; bloodDecals = []; pickups = [];
+                    onStateUpdate({ isGameOver: false });
+                };
 
-                    let newCop = {
-                        x: spawnX, y: spawnY,
-                        radius: 13, speed: 1.4, angle: 0, timer: 0,
-                        health: 70, maxHealth: 70, shootCooldown: 40, isCop: true
-                    };
-                    pedestrians.push(newCop);
-                    activeFootCops.push(newCop);
-                }
-            }
+                function toggleShopNearby() {
+                    let nearShop = [
+                        { x: 1800, y: 1500, width: 90, height: 100 },
+                        { x: 3800, y: 1500, width: 90, height: 100 },
+                        { x: 1500, y: 4500, width: 90, height: 100 }
+                    ].some(s => Math.hypot(player.x - (s.x + s.width/2), player.y - (s.y + s.height/2)) < 120);
 
-            for (let ped of pedestrians) {
-                if (ped.isCop) {
-                    let angleToPlayer = Math.atan2(player.y - ped.y, player.x - ped.x);
-                    ped.angle += (angleToPlayer - ped.angle) * 0.10;
-
-                    let dist = Math.hypot(player.x - ped.x, player.y - ped.y);
-                    if (dist > 140) {
-                        ped.x += Math.cos(ped.angle) * ped.speed;
-                        ped.y += Math.sin(ped.angle) * ped.speed;
+                    if (nearShop) {
+                        window.dispatchEvent(new CustomEvent('toggleShop'));
                     }
+                }
 
-                    if (ped.shootCooldown > 0) ped.shootCooldown--;
-                    if (dist < 320 && ped.shootCooldown === 0) {
-                        bullets.push({
-                            x: ped.x, y: ped.y,
-                            vx: Math.cos(angleToPlayer) * 10, vy: Math.sin(angleToPlayer) * 10,
-                            damage: 4, isPlayer: false, life: 40
+                let animId;
+                const loop = () => {
+                    if (!isPaused && !isGameOver) {
+                        // --- ENHANCED CAR DRIVING PHYSICS (NOS Nitro Boost & Smooth Steering) ---
+                        if (player.inCar) {
+                            let car = player.car;
+
+                            // Smooth Turning
+                            if (keys['a'] || keys['arrowleft']) car.angle -= 0.045 * (Math.abs(car.speed) / car.maxSpeed);
+                            if (keys['d'] || keys['arrowright']) car.angle += 0.045 * (Math.abs(car.speed) / car.maxSpeed);
+
+                            // NOS Nitro Boost (Shift key)
+                            let effectiveMaxSpeed = car.maxSpeed;
+                            let effectiveAccel = car.accel;
+                            car.isNitro = false;
+
+                            if (keys['shift'] && keys['w']) {
+                                car.isNitro = true;
+                                effectiveMaxSpeed = car.maxSpeed * 1.45; // +45% top speed
+                                effectiveAccel = car.accel * 2.2;        // 2.2x acceleration
+                                camera.shake = 3;
+
+                                // Blue Nitro Exhaust Flames particle trail
+                                let rearX = car.x - Math.cos(car.angle - Math.PI / 2) * (car.height / 2);
+                                let rearY = car.y - Math.sin(car.angle - Math.PI / 2) * (car.height / 2);
+                                particles.push({
+                                    x: rearX, y: rearY,
+                                    vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2,
+                                    life: 18, maxLife: 18, size: 6 + Math.random() * 6, color: '#3498db'
+                                });
+                            }
+
+                            if (keys['w'] || keys['arrowup']) {
+                                if (car.speed < effectiveMaxSpeed) car.speed += effectiveAccel;
+                            } else if (keys['s'] || keys['arrowdown']) {
+                                if (car.speed > -effectiveMaxSpeed / 2) car.speed -= effectiveAccel;
+                            } else {
+                                car.speed *= 0.94;
+                            }
+
+                            if (keys[' ']) car.speed *= 0.88; // Handbrake drift
+
+                            let nextX = car.x + Math.cos(car.angle - Math.PI / 2) * car.speed;
+                            let nextY = car.y + Math.sin(car.angle - Math.PI / 2) * car.speed;
+
+                            car.x = Math.max(60, Math.min(WORLD_SIZE - 60, nextX));
+                            car.y = Math.max(60, Math.min(WORLD_SIZE - 60, nextY));
+                            player.x = car.x;
+                            player.y = car.y;
+                        } else {
+                            // Player Foot Movement
+                            let dx = 0, dy = 0;
+                            if (keys['w'] || keys['arrowup']) dy -= 1;
+                            if (keys['s'] || keys['arrowdown']) dy += 1;
+                            if (keys['a'] || keys['arrowleft']) dx -= 1;
+                            if (keys['d'] || keys['arrowright']) dx += 1;
+
+                            if (dx !== 0 || dy !== 0) {
+                                let len = Math.hypot(dx, dy);
+                                player.x += (dx / len) * player.speed;
+                                player.y += (dy / len) * player.speed;
+                            }
+
+                            player.x = Math.max(20, Math.min(WORLD_SIZE - 20, player.x));
+                            player.y = Math.max(20, Math.min(WORLD_SIZE - 20, player.y));
+                        }
+
+                        // Smooth Camera Follow
+                        let targetCamX = player.x - camera.width / 2;
+                        let targetCamY = player.y - camera.height / 2;
+                        camera.x += (targetCamX - camera.x) * 0.12;
+                        camera.y += (targetCamY - camera.y) * 0.12;
+                        camera.x = Math.max(0, Math.min(WORLD_SIZE - camera.width, camera.x));
+                        camera.y = Math.max(0, Math.min(WORLD_SIZE - camera.height, camera.y));
+
+                        // Sync State to React UI
+                        onStateUpdate({
+                            health: player.health,
+                            armor: player.armor,
+                            money: player.money,
+                            kills: player.kills,
+                            wanted: wantedLevel,
+                            activeCops: pedestrians.filter(p => p.isCop).length,
+                            currentWeapon: player.currentWeapon,
+                            ammo: WEAPONS[player.currentWeapon].ammo
                         });
-                        sounds.playGunshot('Pistol');
-                        ped.shootCooldown = 85;
                     }
-                }
-            }
 
-            for (let car of cars) {
-                if (car.isPolice && car.driver === null) {
-                    let angToPlayer = Math.atan2(player.y - car.y, player.x - car.x);
-                    car.angle += (angToPlayer - (car.angle - Math.PI / 2)) * 0.06;
-                    if (car.speed < car.maxSpeed) car.speed += car.accel;
-                    car.x += Math.cos(car.angle - Math.PI / 2) * car.speed;
-                    car.y += Math.sin(car.angle - Math.PI / 2) * car.speed;
-                }
-            }
+                    // DRAW RENDER LOOP
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.save();
+                    ctx.translate(-camera.x, -camera.y);
 
-            for (let i = pickups.length - 1; i >= 0; i--) {
-                let pk = pickups[i];
-                if (Math.hypot(player.x - pk.x, player.y - pk.y) < player.radius + 15) {
-                    if (pk.type === 'cash') {
-                        player.money += pk.val;
-                        sounds.playPickup();
-                        addFloatingText(`+$${pk.val}`, player.x, player.y - 20, '#2ecc71');
+                    // World Ground
+                    ctx.fillStyle = '#121622';
+                    ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+                    // River & Beach
+                    ctx.fillStyle = '#10344d';
+                    ctx.fillRect(river.x, river.y, river.width, river.height);
+                    ctx.fillStyle = '#d4ac0d';
+                    ctx.fillRect(beach.sandX, 0, beach.oceanX - beach.sandX, WORLD_SIZE);
+                    ctx.fillStyle = '#1a5276';
+                    ctx.fillRect(beach.oceanX, 0, WORLD_SIZE - beach.oceanX, WORLD_SIZE);
+
+                    // Bridges & Roads
+                    ctx.strokeStyle = '#1d2332';
+                    ctx.lineWidth = 100;
+                    for (let i = 0; i <= WORLD_SIZE; i += 600) {
+                        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, WORLD_SIZE); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(WORLD_SIZE, i); ctx.stroke();
                     }
-                    pickups.splice(i, 1);
-                }
-            }
 
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.x += p.vx || 0;
-                p.y += p.vy || 0;
-                p.life--;
-                if (p.life <= 0) particles.splice(i, 1);
-            }
+                    // Cars
+                    for (let car of cars) {
+                        ctx.save();
+                        ctx.translate(car.x, car.y);
+                        ctx.rotate(car.angle);
 
-            updateUI();
-        }
+                        // Dynamic Headlight Cones in Night/Rain Mode
+                        if (weather === 'NIGHT' || weather === 'RAIN') {
+                            ctx.fillStyle = car.isNitro ? 'rgba(52, 152, 219, 0.4)' : 'rgba(255, 241, 150, 0.25)';
+                            ctx.beginPath();
+                            ctx.moveTo(-12, -car.height / 2);
+                            ctx.lineTo(-35, -car.height / 2 - 140);
+                            ctx.lineTo(0, -car.height / 2 - 140);
+                            ctx.closePath();
+                            ctx.fill();
 
-        // --- RENDER LOOP ---
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+                            ctx.beginPath();
+                            ctx.moveTo(12, -car.height / 2);
+                            ctx.lineTo(35, -car.height / 2 - 140);
+                            ctx.lineTo(0, -car.height / 2 - 140);
+                            ctx.closePath();
+                            ctx.fill();
+                        }
 
-            ctx.save();
-            let shakeX = (Math.random() - 0.5) * camera.shake;
-            let shakeY = (Math.random() - 0.5) * camera.shake;
-            ctx.translate(-camera.x + shakeX, -camera.y + shakeY);
+                        ctx.fillStyle = car.color;
+                        ctx.fillRect(-car.width / 2, -car.height / 2, car.width, car.height);
+                        ctx.restore();
+                    }
 
-            // 1. GROUND & ROADS
-            ctx.fillStyle = '#121622';
-            ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
-            // 2. PARKS
-            for (let p of parks) {
-                ctx.fillStyle = '#1b3b22';
-                ctx.fillRect(p.x, p.y, p.width, p.height);
-                ctx.strokeStyle = '#275830';
-                ctx.lineWidth = 6;
-                ctx.strokeRect(p.x, p.y, p.width, p.height);
-
-                ctx.fillStyle = '#142e1a';
-                for (let tx = p.x + 80; tx < p.x + p.width - 40; tx += 120) {
-                    for (let ty = p.y + 80; ty < p.y + p.height - 40; ty += 120) {
+                    // Player
+                    if (!player.inCar) {
+                        ctx.save();
+                        ctx.translate(player.x, player.y);
+                        ctx.rotate(player.angle);
                         ctx.beginPath();
-                        ctx.arc(tx, ty, 28, 0, Math.PI * 2);
+                        ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
+                        ctx.fillStyle = '#2ecc71';
+                        ctx.fill();
+                        ctx.strokeStyle = '#fff';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Particles
+                    for (let p of particles) {
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
                         ctx.fill();
                     }
-                }
-            }
 
-            // 3. AIRPORT & MILITARY BASE
-            ctx.fillStyle = '#161922';
-            ctx.fillRect(airport.x, airport.y, airport.width, airport.height);
-            ctx.fillStyle = '#222736';
-            ctx.fillRect(airport.runwayX, airport.runwayY, airport.runwayWidth, airport.runwayHeight);
+                    ctx.restore();
 
-            ctx.strokeStyle = '#f1c40f';
-            ctx.lineWidth = 6;
-            ctx.setLineDash([40, 30]);
-            ctx.beginPath();
-            ctx.moveTo(airport.runwayX + 20, airport.runwayY + airport.runwayHeight / 2);
-            ctx.lineTo(airport.runwayX + airport.runwayWidth - 20, airport.runwayY + airport.runwayHeight / 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
+                    // Weather Overlays
+                    if (weather === 'NIGHT') {
+                        ctx.fillStyle = 'rgba(5, 8, 16, 0.65)';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
 
-            ctx.fillStyle = '#1a2418';
-            ctx.fillRect(militaryBase.x, militaryBase.y, militaryBase.width, militaryBase.height);
-            ctx.strokeStyle = '#c0392b';
-            ctx.lineWidth = 8;
-            ctx.strokeRect(militaryBase.x, militaryBase.y, militaryBase.width, militaryBase.height);
-            ctx.fillStyle = '#e74c3c';
-            ctx.font = 'bold 20px Orbitron';
-            ctx.fillText("⚠ FORT ZANCUDO MILITARY BASE", militaryBase.x + 30, militaryBase.y + 50);
+                    animId = requestAnimationFrame(loop);
+                };
 
-            // 4. RIVER & BEACH
-            ctx.fillStyle = '#10344d';
-            ctx.fillRect(river.x, river.y, river.width, river.height);
-            ctx.fillStyle = '#d4ac0d';
-            ctx.fillRect(beach.sandX, 0, beach.oceanX - beach.sandX, WORLD_SIZE);
-            ctx.fillStyle = '#1a5276';
-            ctx.fillRect(beach.oceanX, 0, WORLD_SIZE - beach.oceanX, WORLD_SIZE);
+                animId = requestAnimationFrame(loop);
 
-            // 5. BRIDGES
-            for (let b of bridges) {
-                ctx.fillStyle = '#2c3e50';
-                ctx.fillRect(b.x, b.y, b.width, b.height);
-                ctx.strokeStyle = '#95a5a6';
-                ctx.lineWidth = 8;
-                ctx.strokeRect(b.x, b.y, b.width, b.height);
-            }
+                return () => {
+                    cancelAnimationFrame(animId);
+                    window.removeEventListener('keydown', onKeyDown);
+                    window.removeEventListener('keyup', onKeyUp);
+                };
+            }, [weather, soundMuted, isPaused, isGameOver]);
 
-            // 6. ROADS & CROSSWALKS
-            ctx.strokeStyle = '#1d2332';
-            ctx.lineWidth = 100;
-            for (let i = 0; i <= WORLD_SIZE; i += GRID_STEPS) {
-                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, WORLD_SIZE); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(WORLD_SIZE, i); ctx.stroke();
-            }
-
-            // Render Crosswalks at Intersections
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([8, 8]);
-            for (let tl of trafficLights) {
-                ctx.beginPath(); ctx.moveTo(tl.x - 50, tl.y - 45); ctx.lineTo(tl.x + 50, tl.y - 45); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(tl.x - 50, tl.y + 45); ctx.lineTo(tl.x + 50, tl.y + 45); ctx.stroke();
-            }
-            ctx.setLineDash([]);
-
-            // 7. BLOOD DECALS ON GROUND
-            for (let bd of bloodDecals) {
-                ctx.fillStyle = 'rgba(144, 12, 63, 0.7)';
-                ctx.beginPath();
-                ctx.arc(bd.x, bd.y, bd.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // 8. GARAGES & GUN SHOPS
-            for (let g of garages) {
-                ctx.fillStyle = g.color;
-                ctx.fillRect(g.x, g.y, g.width, g.height);
-                ctx.fillStyle = '#fff';
-                ctx.font = 'bold 12px Orbitron';
-                ctx.fillText(g.label, g.x + 5, g.y - 8);
-            }
-
-            for (let s of gunShops) {
-                ctx.fillStyle = s.color;
-                ctx.fillRect(s.x, s.y, s.width, s.height);
-                ctx.fillStyle = '#fff';
-                ctx.font = 'bold 12px Orbitron';
-                ctx.fillText(s.label, s.x + 5, s.y - 8);
-            }
-
-            // 9. PARTICLES & CASH
-            for (let p of particles) {
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            for (let pk of pickups) {
-                ctx.fillStyle = '#2ecc71';
-                ctx.beginPath();
-                ctx.arc(pk.x, pk.y, 6, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#fff';
-                ctx.font = 'bold 10px Rajdhani';
-                ctx.fillText('$', pk.x - 3, pk.y + 3);
-            }
-
-            // 10. BUILDINGS & HOUSES
-            for (let b of buildings) {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-                ctx.fillRect(b.x + 14, b.y + 14, b.width, b.height);
-
-                ctx.fillStyle = b.color;
-                ctx.fillRect(b.x, b.y, b.width, b.height);
-                ctx.fillStyle = b.roofColor;
-                ctx.fillRect(b.x + 18, b.y + 18, b.width - 36, b.height - 36);
-
-                if (b.hasHelipad) {
-                    ctx.strokeStyle = '#f39c12';
-                    ctx.lineWidth = 4;
-                    ctx.beginPath();
-                    ctx.arc(b.x + b.width / 2, b.y + b.height / 2, 45, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.fillStyle = '#f39c12';
-                    ctx.font = 'bold 40px Orbitron';
-                    ctx.fillText('H', b.x + b.width / 2 - 16, b.y + b.height / 2 + 14);
-                }
-            }
-
-            for (let h of suburbanHouses) {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-                ctx.fillRect(h.x + 8, h.y + 8, h.width, h.height);
-                ctx.fillStyle = h.color;
-                ctx.fillRect(h.x, h.y, h.width, h.height);
-                ctx.fillStyle = h.roofColor;
-                ctx.fillRect(h.x + 10, h.y + 10, h.width - 20, h.height - 20);
-            }
-
-            // 11. TRAFFIC LIGHT POSTS
-            for (let tl of trafficLights) {
-                ctx.fillStyle = '#2c3e50';
-                ctx.fillRect(tl.x - 4, tl.y - 4, 8, 8);
-                ctx.fillStyle = tl.state === 'GREEN' ? '#2ecc71' : tl.state === 'YELLOW' ? '#f1c40f' : '#e74c3c';
-                ctx.beginPath();
-                ctx.arc(tl.x, tl.y, 5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // 12. CARS WITH REALISTIC DIRECTIONAL HEADLIGHT CONES
-            for (let car of cars) {
-                ctx.save();
-                ctx.translate(car.x, car.y);
-                ctx.rotate(car.angle);
-
-                // Directional Headlight Light Beams in Night & Rain Mode
-                if (weatherMode === 'NIGHT' || weatherMode === 'RAIN') {
-                    ctx.fillStyle = 'rgba(255, 241, 150, 0.25)';
-                    ctx.beginPath();
-                    ctx.moveTo(-12, -car.height / 2);
-                    ctx.lineTo(-30, -car.height / 2 - 120);
-                    ctx.lineTo(0, -car.height / 2 - 120);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    ctx.beginPath();
-                    ctx.moveTo(12, -car.height / 2);
-                    ctx.lineTo(30, -car.height / 2 - 120);
-                    ctx.lineTo(0, -car.height / 2 - 120);
-                    ctx.closePath();
-                    ctx.fill();
-                }
-
-                ctx.fillStyle = 'rgba(0,0,0,0.35)';
-                ctx.fillRect(-car.width / 2 + 4, -car.height / 2 + 4, car.width, car.height);
-
-                ctx.fillStyle = car.color;
-                ctx.fillRect(-car.width / 2, -car.height / 2, car.width, car.height);
-
-                ctx.fillStyle = '#0f172a';
-                ctx.fillRect(-car.width / 2 + 4, -car.height / 2 + 14, car.width - 8, 16);
-
-                ctx.fillStyle = 'rgba(241, 196, 15, 0.85)';
-                ctx.fillRect(-car.width / 2 + 2, -car.height / 2 - 4, 8, 5);
-                ctx.fillRect(car.width / 2 - 10, -car.height / 2 - 4, 8, 5);
-
-                if (car.isPolice || car.siren) {
-                    ctx.fillStyle = Math.floor(Date.now() / 120) % 2 === 0 ? '#e74c3c' : '#3498db';
-                    ctx.beginPath();
-                    ctx.arc(0, 0, 6, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-
-                ctx.restore();
-            }
-
-            // 13. PEDESTRIANS & COPS
-            for (let ped of pedestrians) {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(ped.x, ped.y, ped.radius, 0, Math.PI * 2);
-                ctx.fillStyle = ped.isCop ? '#2980b9' : ped.panic ? '#e74c3c' : '#e67e22';
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#000';
-                ctx.stroke();
-
-                if (ped.isCop) {
-                    ctx.fillStyle = Math.floor(Date.now() / 150) % 2 === 0 ? '#e74c3c' : '#3498db';
-                    ctx.beginPath();
-                    ctx.arc(ped.x, ped.y - ped.radius - 3, 3, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-            }
-
-            // 14. PLAYER
-            if (!player.inCar) {
-                ctx.save();
-                ctx.translate(player.x, player.y);
-                ctx.rotate(player.angle);
-
-                ctx.beginPath();
-                ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
-                ctx.fillStyle = '#2ecc71';
-                ctx.fill();
-                ctx.lineWidth = 2.5;
-                ctx.strokeStyle = '#ffffff';
-                ctx.stroke();
-
-                ctx.fillStyle = '#bdc3c7';
-                ctx.fillRect(8, -3, 14, 6);
-                ctx.restore();
-            }
-
-            // 15. BULLETS & ROCKETS
-            for (let b of bullets) {
-                ctx.fillStyle = b.isRocket ? '#e74c3c' : '#f1c40f';
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, b.isRocket ? 5 : 3, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // 16. FLOATING TEXTS
-            for (let ft of floatingTexts) {
-                ctx.fillStyle = ft.color;
-                ctx.font = 'bold 14px Orbitron';
-                ctx.fillText(ft.text, ft.x, ft.y);
-                ft.y -= 0.6;
-            }
-
-            ctx.restore();
-
-            // 17. NIGHT OVERLAY & RAIN PARTICLES
-            if (weatherMode === 'NIGHT') {
-                ctx.fillStyle = 'rgba(5, 8, 16, 0.65)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-            } else if (weatherMode === 'RAIN') {
-                ctx.fillStyle = 'rgba(8, 12, 20, 0.45)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                ctx.strokeStyle = 'rgba(174, 214, 241, 0.6)';
-                ctx.lineWidth = 1.5;
-                for (let r of raindrops) {
-                    ctx.beginPath();
-                    ctx.moveTo(r.x, r.y);
-                    ctx.lineTo(r.x - 3, r.y + r.len);
-                    ctx.stroke();
-                    r.y += r.speed;
-                    r.x -= 1;
-                    if (r.y > canvas.height) { r.y = -20; r.x = Math.random() * canvas.width; }
-                }
-            }
-
-            drawMinimap();
+            return <canvas ref={canvasRef} width="1280" height="800" className="w-full h-full block"></canvas>;
         }
 
-        // --- MINIMAP RADAR RENDERER ---
-        function drawMinimap() {
-            mCtx.clearRect(0, 0, minimapCanvas.width, minimapCanvas.height);
-            mCtx.save();
-
-            const scale = 190 / WORLD_SIZE;
-
-            mCtx.fillStyle = '#090c12';
-            mCtx.fillRect(0, 0, 190, 190);
-
-            // Parks
-            mCtx.fillStyle = '#1b3b22';
-            for (let p of parks) {
-                mCtx.fillRect(p.x * scale, p.y * scale, p.width * scale, p.height * scale);
-            }
-
-            // Airport Runway & Military Base
-            mCtx.fillStyle = '#34495e';
-            mCtx.fillRect(airport.runwayX * scale, airport.runwayY * scale, airport.runwayWidth * scale, airport.runwayHeight * scale);
-
-            mCtx.fillStyle = '#1a2418';
-            mCtx.fillRect(militaryBase.x * scale, militaryBase.y * scale, militaryBase.width * scale, militaryBase.height * scale);
-
-            // River & Beach
-            mCtx.fillStyle = '#10344d';
-            mCtx.fillRect(river.x * scale, river.y * scale, river.width * scale, river.height * scale);
-            mCtx.fillStyle = '#d4ac0d';
-            mCtx.fillRect(beach.sandX * scale, 0, (beach.oceanX - beach.sandX) * scale, 190);
-            mCtx.fillStyle = '#1a5276';
-            mCtx.fillRect(beach.oceanX * scale, 0, (190 - beach.oceanX * scale), 190);
-
-            // Bridges & Buildings
-            mCtx.fillStyle = '#7f8c8d';
-            for (let b of bridges) {
-                mCtx.fillRect(b.x * scale, b.y * scale, b.width * scale, b.height * scale);
-            }
-
-            mCtx.fillStyle = '#1c2436';
-            for (let b of buildings) {
-                mCtx.fillRect(b.x * scale, b.y * scale, b.width * scale, b.height * scale);
-            }
-
-            // Garages & Gun Shops
-            mCtx.fillStyle = '#f39c12';
-            for (let g of garages) {
-                mCtx.fillRect(g.x * scale, g.y * scale, g.width * scale, g.height * scale);
-            }
-
-            mCtx.fillStyle = '#e74c3c';
-            for (let s of gunShops) {
-                mCtx.fillRect(s.x * scale, s.y * scale, s.width * scale, s.height * scale);
-            }
-
-            // Cops & Peds
-            for (let ped of pedestrians) {
-                mCtx.fillStyle = ped.isCop ? '#e74c3c' : '#95a5a6';
-                mCtx.beginPath();
-                mCtx.arc(ped.x * scale, ped.y * scale, ped.isCop ? 3 : 1.5, 0, Math.PI * 2);
-                mCtx.fill();
-            }
-
-            // Player Icon (Green Dot)
-            mCtx.fillStyle = '#2ecc71';
-            mCtx.beginPath();
-            mCtx.arc(player.x * scale, player.y * scale, 4, 0, Math.PI * 2);
-            mCtx.fill();
-
-            mCtx.restore();
-        }
-
-        function triggerGameOver(title, subtitle) {
-            isGameOver = true;
-            const modal = document.getElementById('modal-overlay');
-            const modalTitle = document.getElementById('modal-title');
-            const modalSub = document.getElementById('modal-sub');
-
-            modalTitle.innerText = title;
-            modalSub.innerText = subtitle;
-            modal.classList.add('active');
-        }
-
-        function togglePause() {
-            isPaused = !isPaused;
-            const modal = document.getElementById('modal-overlay');
-            const modalTitle = document.getElementById('modal-title');
-            const modalSub = document.getElementById('modal-sub');
-            const t = TRANSLATIONS[currentLang];
-
-            if (isPaused) {
-                modalTitle.innerText = t.paused;
-                modalTitle.className = "modal-title paused";
-                modalSub.innerText = t.pausedSub;
-                modal.classList.add('active');
-            } else {
-                modal.classList.remove('active');
-            }
-        }
-
-        function restartGame() {
-            player.health = 100;
-            player.armor = 50;
-            player.x = 2400;
-            player.y = 2400;
-            player.inCar = false;
-            player.car = null;
-            wantedLevel = 0;
-            wantedTimer = 0;
-            updateWantedUI();
-
-            spawnCars();
-            bullets = [];
-            particles = [];
-            bloodDecals = [];
-            pickups = [];
-
-            isGameOver = false;
-            isPaused = false;
-            isShopOpen = false;
-            document.getElementById('shop-modal').classList.remove('active');
-            document.getElementById('modal-overlay').classList.remove('active');
-        }
-
-        // --- MAIN GAME LOOP ---
-        function gameLoop() {
-            update();
-            draw();
-            requestAnimationFrame(gameLoop);
-        }
-
-        gameLoop();
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
     </script>
 </body>
 

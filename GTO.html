@@ -4,15 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GTO: Grand Town Outlaws - Expanded Edition</title>
+    <title>GTO: Grand Town Outlaws - Ultimate Edition</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-dark: #060709;
-            --hud-bg: rgba(10, 14, 22, 0.88);
-            --hud-border: rgba(255, 255, 255, 0.15);
+            --hud-bg: rgba(10, 14, 22, 0.90);
+            --hud-border: rgba(255, 255, 255, 0.16);
             --accent-green: #2ecc71;
             --accent-blue: #3498db;
             --accent-red: #e74c3c;
@@ -45,7 +45,7 @@
             height: 800px;
             max-width: 98vw;
             max-height: 95vh;
-            box-shadow: 0 0 60px rgba(0, 0, 0, 0.98), 0 0 20px rgba(52, 152, 219, 0.25);
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.98), 0 0 25px rgba(52, 152, 219, 0.25);
             border: 3px solid rgba(255, 255, 255, 0.18);
             border-radius: 12px;
             overflow: hidden;
@@ -197,21 +197,34 @@
             font-weight: 700;
         }
 
-        #audio-btn, #help-btn {
+        .hud-btn {
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid var(--hud-border);
             color: #fff;
-            padding: 6px 12px;
+            padding: 5px 10px;
             border-radius: 6px;
             cursor: pointer;
             font-family: 'Rajdhani', sans-serif;
             font-weight: 700;
-            font-size: 13px;
+            font-size: 12px;
             transition: all 0.2s;
         }
 
-        #audio-btn:hover, #help-btn:hover {
+        .hud-btn:hover {
             background: rgba(255, 255, 255, 0.25);
+        }
+
+        select.hud-select {
+            background: rgba(12, 16, 26, 0.95);
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
         }
 
         /* --- MINIMAP RADAR --- */
@@ -241,7 +254,7 @@
             top: 15px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(10, 14, 22, 0.9);
+            background: rgba(10, 14, 22, 0.92);
             border: 1px solid var(--accent-gold);
             padding: 8px 20px;
             border-radius: 20px;
@@ -484,23 +497,36 @@
 
         <!-- MISSION TOAST -->
         <div id="mission-banner">
-            <span>🎯</span> <span id="mission-text">Explore Ammu-Nation Gun Shop (Red) or Pay 'N' Spray Garage (Gold)!</span>
+            <span>🎯</span> <span id="mission-text">Explore Airport, Ocean Beach, Military Base, & Ammu-Nation!</span>
         </div>
 
         <!-- HUD TOP RIGHT -->
         <div id="top-right-hud" class="hud-panel">
-            <div class="stat-val" id="money-display">$250</div>
+            <div class="stat-val" id="money-display">$350</div>
             <div class="stat-sub" id="score-display">KILLS: 0</div>
             <div style="display: flex; gap: 6px; margin-top: 4px;">
-                <button id="audio-btn" onclick="toggleAudio()">🔊 SOUND: ON</button>
-                <button id="help-btn" onclick="togglePause()">⏸ PAUSE</button>
+                <select class="hud-select" id="lang-select" onchange="changeLanguage(this.value)">
+                    <option value="EN">🌐 EN</option>
+                    <option value="ES">🌐 ES</option>
+                    <option value="FR">🌐 FR</option>
+                    <option value="DE">🌐 DE</option>
+                    <option value="HI">🌐 HI</option>
+                    <option value="JA">🌐 JA</option>
+                </select>
+                <button class="hud-btn" id="weather-btn" onclick="toggleWeather()">☀️ DAY</button>
+                <button class="hud-btn" id="audio-btn" onclick="toggleAudio()">🔊 SOUND</button>
+                <button class="hud-btn" id="help-btn" onclick="togglePause()">⏸ PAUSE</button>
             </div>
         </div>
 
         <!-- CONTROLS INFO -->
         <div id="controls-bar">
-            <span class="key-badge">WASD</span> Move | <span class="key-badge">Mouse</span> Aim/Shoot | <span class="key-badge">1-5</span> Weapons<br>
-            <span class="key-badge">F</span> Enter/Exit Car | <span class="key-badge">E</span> Open Gun Shop | <span class="key-badge">P</span> Menu
+            <span id="ctrl-move"><span class="key-badge">WASD</span> Move</span> | 
+            <span id="ctrl-aim"><span class="key-badge">Mouse</span> Aim/Shoot</span> | 
+            <span id="ctrl-weapons"><span class="key-badge">1-5</span> Weapons</span><br>
+            <span id="ctrl-car"><span class="key-badge">F</span> Enter/Exit Car</span> | 
+            <span id="ctrl-shop"><span class="key-badge">E</span> Open Shop</span> | 
+            <span id="ctrl-menu"><span class="key-badge">P</span> Menu</span>
         </div>
 
         <!-- MINIMAP RADAR -->
@@ -508,61 +534,186 @@
             <canvas id="minimapCanvas" width="190" height="190"></canvas>
         </div>
 
-        <!-- MAIN GAME CANVAS (1280 x 800) -->
+        <!-- MAIN GAME CANVAS -->
         <canvas id="gameCanvas" width="1280" height="800"></canvas>
 
         <!-- GUN SHOP MODAL -->
         <div id="shop-modal">
-            <div class="shop-title">🎯 AMMU-NATION GUN SHOP</div>
+            <div class="shop-title" id="lbl-shop-title">🎯 AMMU-NATION GUN SHOP</div>
             <div class="shop-items">
                 <div class="shop-row">
                     <div class="shop-row-info">
-                        <span class="shop-item-name">SMG Ammo (+100)</span>
+                        <span class="shop-item-name" id="lbl-smg-ammo">SMG Ammo (+100)</span>
                         <span class="shop-item-price">$100</span>
                     </div>
                     <button class="btn-buy" onclick="buyItem('smg_ammo', 100, 100)">BUY</button>
                 </div>
                 <div class="shop-row">
                     <div class="shop-row-info">
-                        <span class="shop-item-name">Shotgun Shells (+30)</span>
+                        <span class="shop-item-name" id="lbl-shotgun-ammo">Shotgun Shells (+30)</span>
                         <span class="shop-item-price">$120</span>
                     </div>
                     <button class="btn-buy" onclick="buyItem('shotgun_ammo', 30, 120)">BUY</button>
                 </div>
                 <div class="shop-row">
                     <div class="shop-row-info">
-                        <span class="shop-item-name">RPG Rockets (+5)</span>
+                        <span class="shop-item-name" id="lbl-rpg-ammo">RPG Rockets (+5)</span>
                         <span class="shop-item-price">$250</span>
                     </div>
                     <button class="btn-buy" onclick="buyItem('rpg_ammo', 5, 250)">BUY</button>
                 </div>
                 <div class="shop-row">
                     <div class="shop-row-info">
-                        <span class="shop-item-name">Body Armor Refill</span>
+                        <span class="shop-item-name" id="lbl-armor-refill">Body Armor Refill</span>
                         <span class="shop-item-price">$150</span>
                     </div>
                     <button class="btn-buy" onclick="buyItem('armor', 100, 150)">BUY</button>
                 </div>
                 <div class="shop-row">
                     <div class="shop-row-info">
-                        <span class="shop-item-name">First Aid Health Pack</span>
+                        <span class="shop-item-name" id="lbl-health-pack">First Aid Health Pack</span>
                         <span class="shop-item-price">$100</span>
                     </div>
                     <button class="btn-buy" onclick="buyItem('health', 100, 100)">BUY</button>
                 </div>
             </div>
-            <button class="btn-close-shop" onclick="closeShop()">CLOSE SHOP (E)</button>
+            <button class="btn-close-shop" id="btn-close-shop" onclick="closeShop()">CLOSE SHOP (E)</button>
         </div>
 
         <!-- GAME OVER / PAUSE MODAL -->
         <div id="modal-overlay" class="game-modal">
             <div id="modal-title" class="modal-title wasted">WASTED</div>
-            <div id="modal-sub" class="modal-subtitle">You were eliminated by Liberty City Police Department.</div>
-            <button class="btn-action" onclick="restartGame()">RESPAWN / PLAY AGAIN</button>
+            <div id="modal-sub" class="modal-subtitle">You were eliminated in Liberty City.</div>
+            <button class="btn-action" id="btn-restart" onclick="restartGame()">RESPAWN / PLAY AGAIN</button>
         </div>
     </div>
 
     <script>
+        // --- MULTI-LANGUAGE (i18n) TRANSLATION SYSTEM ---
+        const TRANSLATIONS = {
+            EN: {
+                health: "HEALTH", armor: "ARMOR", policeActive: "POLICE ACTIVE", kills: "KILLS",
+                soundOn: "🔊 SOUND: ON", soundOff: "🔇 SOUND: OFF", pause: "⏸ PAUSE", resume: "▶ RESUME",
+                wasted: "WASTED", wastedSub: "You were eliminated in Liberty City.",
+                paused: "GAME PAUSED", pausedSub: "Press P or ESC to resume action.",
+                ctrlMove: "WASD Move", ctrlAim: "Mouse Aim/Shoot", ctrlWeapons: "1-5 Weapons",
+                ctrlCar: "F Enter/Exit Car", ctrlShop: "E Open Shop", ctrlMenu: "P Menu",
+                missionDefault: "Explore Airport, Ocean Beach, Military Base, & Ammu-Nation!",
+                shopPrompt: "Press E to open Ammu-Nation Gun Shop!",
+                shopTitle: "🎯 AMMU-NATION GUN SHOP", shopClose: "CLOSE SHOP (E)",
+                smgAmmo: "SMG Ammo (+100)", shotgunAmmo: "Shotgun Shells (+30)", rpgAmmo: "RPG Rockets (+5)",
+                armorRefill: "Body Armor Refill", healthPack: "First Aid Health Pack",
+                respawn: "RESPAWN / PLAY AGAIN",
+                day: "☀️ DAY", night: "🌙 NIGHT", rain: "🌧️ RAIN"
+            },
+            ES: {
+                health: "SALUD", armor: "BLINDAJE", policeActive: "POLICÍA ACTIVA", kills: "BAJAS",
+                soundOn: "🔊 SONIDO: ON", soundOff: "🔇 SONIDO: OFF", pause: "⏸ PAUSA", resume: "▶ REANUDAR",
+                wasted: "ELIMINADO", wastedSub: "Fuiste eliminado en Liberty City.",
+                paused: "JUEGO EN PAUSA", pausedSub: "Presiona P o ESC para continuar.",
+                ctrlMove: "WASD Mover", ctrlAim: "Ratón Apuntar/Disparar", ctrlWeapons: "1-5 Armas",
+                ctrlCar: "F Entrar/Salir Auto", ctrlShop: "E Tienda", ctrlMenu: "P Menú",
+                missionDefault: "¡Explora el Aeropuerto, Playa, Base Militar y Ammu-Nation!",
+                shopPrompt: "¡Presiona E para abrir Ammu-Nation!",
+                shopTitle: "🎯 TIENDA DE ARMAS AMMU-NATION", shopClose: "CERRAR TIENDA (E)",
+                smgAmmo: "Munición SMG (+100)", shotgunAmmo: "Cartuchos Escopeta (+30)", rpgAmmo: "Cohetes RPG (+5)",
+                armorRefill: "Recarga de Blindaje", healthPack: "Botiquín Primeros Auxilios",
+                respawn: "REAPARECER / JUGAR",
+                day: "☀️ DÍA", night: "🌙 NOCHE", rain: "🌧️ LLUVIA"
+            },
+            FR: {
+                health: "SANTÉ", armor: "BLINDAGE", policeActive: "POLICE ACTIVE", kills: "ÉLIMINATIONS",
+                soundOn: "🔊 SON: ON", soundOff: "🔇 SON: OFF", pause: "⏸ PAUSE", resume: "▶ REPRENDRE",
+                wasted: "ÉLIMINÉ", wastedSub: "Vous avez été éliminé à Liberty City.",
+                paused: "JEU EN PAUSE", pausedSub: "Appuyez sur P ou ESC pour reprendre.",
+                ctrlMove: "WASD Déplacer", ctrlAim: "Souris Viser/Tirer", ctrlWeapons: "1-5 Armes",
+                ctrlCar: "F Entrer/Sortir Voiture", ctrlShop: "E Boutique", ctrlMenu: "P Menu",
+                missionDefault: "Explorez l'Aéroport, la Plage, la Base Militaire et Ammu-Nation !",
+                shopPrompt: "Appuyez sur E pour ouvrir Ammu-Nation !",
+                shopTitle: "🎯 ARMURERIE AMMU-NATION", shopClose: "FERMER (E)",
+                smgAmmo: "Munitions SMG (+100)", shotgunAmmo: "Cartouches Fusil (+30)", rpgAmmo: "Roquettes RPG (+5)",
+                armorRefill: "Recharge de Blindage", healthPack: "Trousse de Secours",
+                respawn: "RÉAPPARAÎTRE / JOUER",
+                day: "☀️ JOUR", night: "🌙 NUIT", rain: "🌧️ PLUIE"
+            },
+            DE: {
+                health: "GESUNDHEIT", armor: "RÜSTUNG", policeActive: "POLIZEI AKTIV", kills: "KILLS",
+                soundOn: "🔊 TON: AN", soundOff: "🔇 TON: AUS", pause: "⏸ PAUSE", resume: "▶ WEITER",
+                wasted: "GESCHEITERT", wastedSub: "Du wurdest in Liberty City eliminiert.",
+                paused: "SPIEL PAUSIERT", pausedSub: "Drücke P oder ESC zum Fortfahren.",
+                ctrlMove: "WASD Bewegen", ctrlAim: "Maus Zielen/Schiessen", ctrlWeapons: "1-5 Waffen",
+                ctrlCar: "F Ein/Aussteigen", ctrlShop: "E Shop Öffnen", ctrlMenu: "P Menü",
+                missionDefault: "Erkunde Flughafen, Strand, Militärbasis und Ammu-Nation!",
+                shopPrompt: "Drücke E um Ammu-Nation zu öffnen!",
+                shopTitle: "🎯 AMMU-NATION WAFFENLADEN", shopClose: "SCHLIESSEN (E)",
+                smgAmmo: "SMG Munition (+100)", shotgunAmmo: "Schrotflinte (+30)", rpgAmmo: "RPG Raketen (+5)",
+                armorRefill: "Rüstung Auffüllen", healthPack: "Erste-Hilfe-Set",
+                respawn: "NEUSTART / SPIELEN",
+                day: "☀️ TAG", night: "🌙 NACHT", rain: "🌧️ REGEN"
+            },
+            HI: {
+                health: "स्वास्थ्य", armor: "कवच", policeActive: "पुलिस सक्रिय", kills: "हत्याएं",
+                soundOn: "🔊 ध्वनि: चालू", soundOff: "🔇 ध्वनि: बंद", pause: "⏸ रोकें", resume: "▶ जारी रखें",
+                wasted: "नष्ट", wastedSub: "आप लिबर्टी सिटी में मारे गए।",
+                paused: "खेल रुका है", pausedSub: "जारी रखने के लिए P या ESC दबाएं।",
+                ctrlMove: "WASD चलें", ctrlAim: "माउस निशाना/शूट", ctrlWeapons: "1-5 हथियार",
+                ctrlCar: "F कार में बैठें/उतरें", ctrlShop: "E दुकान खोलें", ctrlMenu: "P मेनू",
+                missionDefault: "हवाई अड्डे, समुद्र तट, सैन्य अड्डे और अम्मू-नेशन की खोज करें!",
+                shopPrompt: "अम्मू-नेशन खोलने के लिए E दबाएं!",
+                shopTitle: "🎯 अम्मू-नेशन हथियारों की दुकान", shopClose: "दुकान बंद करें (E)",
+                smgAmmo: "SMG बारूद (+100)", shotgunAmmo: "शॉटगन कारतूस (+30)", rpgAmmo: "RPG रॉकेट (+5)",
+                armorRefill: "कवच रीफिल", healthPack: "प्राथमिक चिकित्सा किट",
+                respawn: "पुनर्जीवित / खेलें",
+                day: "☀️ दिन", night: "🌙 रात", rain: "🌧️ बारिश"
+            },
+            JA: {
+                health: "ヘルス", armor: "アーマー", policeActive: "警察出動中", kills: "キル数",
+                soundOn: "🔊 サウンド: オン", soundOff: "🔇 サウンド: オフ", pause: "⏸ 一時停止", resume: "▶ 再開",
+                wasted: "死亡", wastedSub: "リバティーシティで倒れました。",
+                paused: "ポーズ中", pausedSub: "PキーまたはESCで再開します。",
+                ctrlMove: "WASD 移動", ctrlAim: "マウス 照準/射撃", ctrlWeapons: "1-5 武器選択",
+                ctrlCar: "F 乗車/降車", ctrlShop: "E ショップを開く", ctrlMenu: "P メニュー",
+                missionDefault: "空港、ビーチ、軍事基地、アミュネーションを探索しよう！",
+                shopPrompt: "Eキーを押してアミュネーションを開く！",
+                shopTitle: "🎯 アミュネーション・武器ショップ", shopClose: "ショップを閉じる (E)",
+                smgAmmo: "SMG弾薬 (+100)", shotgunAmmo: "ショットガン弾薬 (+30)", rpgAmmo: "RPGロケット (+5)",
+                armorRefill: "アーマー補給", healthPack: "救急キット",
+                respawn: "リスポーン / プレイ",
+                day: "☀️ 昼", night: "🌙 夜", rain: "🌧️ 雨"
+            }
+        };
+
+        let currentLang = 'EN';
+
+        function changeLanguage(langKey) {
+            if (TRANSLATIONS[langKey]) {
+                currentLang = langKey;
+                const t = TRANSLATIONS[currentLang];
+
+                // Update Controls Overlay
+                document.getElementById('ctrl-move').innerHTML = `<span class="key-badge">WASD</span> ${t.ctrlMove}`;
+                document.getElementById('ctrl-aim').innerHTML = `<span class="key-badge">Mouse</span> ${t.ctrlAim}`;
+                document.getElementById('ctrl-weapons').innerHTML = `<span class="key-badge">1-5</span> ${t.ctrlWeapons}`;
+                document.getElementById('ctrl-car').innerHTML = `<span class="key-badge">F</span> ${t.ctrlCar}`;
+                document.getElementById('ctrl-shop').innerHTML = `<span class="key-badge">E</span> ${t.ctrlShop}`;
+                document.getElementById('ctrl-menu').innerHTML = `<span class="key-badge">P</span> ${t.ctrlMenu}`;
+
+                // Update Shop Modal
+                document.getElementById('lbl-shop-title').innerText = t.shopTitle;
+                document.getElementById('lbl-smg-ammo').innerText = t.smgAmmo;
+                document.getElementById('lbl-shotgun-ammo').innerText = t.shotgunAmmo;
+                document.getElementById('lbl-rpg-ammo').innerText = t.rpgAmmo;
+                document.getElementById('lbl-armor-refill').innerText = t.armorRefill;
+                document.getElementById('lbl-health-pack').innerText = t.healthPack;
+                document.getElementById('btn-close-shop').innerText = t.shopClose;
+
+                // Update Modal Overlay
+                document.getElementById('btn-restart').innerText = t.respawn;
+
+                updateUI();
+            }
+        }
+
         // --- SOUND ENGINE (Web Audio API) ---
         class SoundEngine {
             constructor() {
@@ -683,8 +834,26 @@
 
         function toggleAudio() {
             sounds.muted = !sounds.muted;
+            const t = TRANSLATIONS[currentLang];
             const btn = document.getElementById('audio-btn');
-            btn.innerText = sounds.muted ? '🔇 SOUND: OFF' : '🔊 SOUND: ON';
+            btn.innerText = sounds.muted ? t.soundOff : t.soundOn;
+        }
+
+        // --- DAY / NIGHT & WEATHER CYCLE SYSTEM ---
+        let weatherMode = 'DAY'; // DAY, NIGHT, RAIN
+        let raindrops = [];
+        for (let i = 0; i < 120; i++) {
+            raindrops.push({ x: Math.random() * 1280, y: Math.random() * 800, len: 12 + Math.random() * 10, speed: 12 + Math.random() * 6 });
+        }
+
+        function toggleWeather() {
+            if (weatherMode === 'DAY') weatherMode = 'NIGHT';
+            else if (weatherMode === 'NIGHT') weatherMode = 'RAIN';
+            else weatherMode = 'DAY';
+
+            const btn = document.getElementById('weather-btn');
+            const t = TRANSLATIONS[currentLang];
+            btn.innerText = weatherMode === 'DAY' ? t.day : weatherMode === 'NIGHT' ? t.night : t.rain;
         }
 
         // --- GAME INITIALIZATION & WORLD SETUP ---
@@ -694,7 +863,6 @@
         const mCtx = minimapCanvas.getContext('2d');
         const flashOverlay = document.getElementById('damage-flash');
 
-        // EXPANDED MAP SIZE: 6000 x 6000
         const WORLD_SIZE = 6000;
         let camera = { x: 0, y: 0, width: canvas.width, height: canvas.height, shake: 0 };
         let isPaused = false;
@@ -747,7 +915,6 @@
         };
 
         // --- PLAYER OBJECT ---
-        // Player foot speed: 2.5 (controlled, comfortable)
         let player = {
             x: 2400, y: 2400, radius: 13, speed: 2.5, angle: 0,
             health: 100, maxHealth: 100, armor: 50, maxArmor: 100,
@@ -759,31 +926,53 @@
         let wantedLevel = 0;
         let wantedTimer = 0;
 
-        // --- MAP LOCATIONS & ENVIRONMENT SETUP ---
-        // 1. River running vertically through world
+        // --- MAP ENVIRONMENT SETUP ---
+        // 1. River running vertically
         const river = { x: 2850, y: 0, width: 300, height: WORLD_SIZE };
-        // 2. Bridges crossing the river
         const bridges = [
             { x: 2800, y: 1200, width: 400, height: 140, name: "North Bridge" },
             { x: 2800, y: 3000, width: 400, height: 140, name: "Central Highway Bridge" },
             { x: 2800, y: 4800, width: 400, height: 140, name: "South Bridge" }
         ];
 
-        // 3. City Parks (Greenery, Trees, Ponds)
+        // 2. Airport Runway & Terminal Landmark
+        const airport = {
+            x: 3400, y: 4400, width: 2000, height: 1200,
+            runwayX: 3600, runwayY: 4800, runwayWidth: 1600, runwayHeight: 180,
+            terminal: { x: 3500, y: 4500, width: 400, height: 220 }
+        };
+
+        // 3. Eastern Ocean & Sandy Beach Coastline
+        const beach = {
+            sandX: 5350, oceanX: 5550, width: 650, height: WORLD_SIZE
+        };
+
+        // 4. Fort Military Base (Restricted 3-Star Zone)
+        const militaryBase = {
+            x: 500, y: 3200, width: 1000, height: 900, name: "Fort Zancudo Military Compound"
+        };
+
+        // 5. City Hospital
+        const hospital = {
+            x: 2000, y: 3400, width: 350, height: 350, name: "Liberty General Hospital"
+        };
+
+        // 6. Parks & Greenery
         const parks = [
-            { x: 500, y: 500, width: 800, height: 800, name: "Central Park West" },
-            { x: 4400, y: 600, width: 900, height: 900, name: "East Side Park" },
-            { x: 600, y: 4200, width: 900, height: 800, name: "Southwood Gardens" },
-            { x: 4200, y: 4200, width: 800, height: 800, name: "Riverside Park" }
+            { x: 500, y: 500, width: 800, height: 800 },
+            { x: 4400, y: 600, width: 900, height: 900 },
+            { x: 600, y: 4400, width: 800, height: 700 }
         ];
 
-        // 4. City Buildings
+        // 7. City Buildings
         let buildings = [];
         const GRID_STEPS = 600;
         for (let bx = 150; bx < WORLD_SIZE - 400; bx += GRID_STEPS) {
             for (let by = 150; by < WORLD_SIZE - 400; by += GRID_STEPS) {
-                // Skip building generation if inside River, Parks, or Roads
                 if (bx + 320 > river.x && bx < river.x + river.width) continue;
+                if (bx + 320 > airport.x && bx < airport.x + airport.width && by + 320 > airport.y && by < airport.y + airport.height) continue;
+                if (bx + 320 > militaryBase.x && bx < militaryBase.x + militaryBase.width && by + 320 > militaryBase.y && by < militaryBase.y + militaryBase.height) continue;
+                if (bx > 5200) continue; // Beach area
                 let insidePark = parks.some(p => bx + 300 > p.x && bx < p.x + p.width && by + 300 > p.y && by < p.y + p.height);
                 if (insidePark) continue;
 
@@ -795,7 +984,7 @@
             }
         }
 
-        // 5. Suburban Homes (Neighborhoods)
+        // 8. Suburban Houses
         let suburbanHouses = [];
         for (let hx = 3500; hx < 4200; hx += 180) {
             for (let hy = 2000; hy < 2800; hy += 180) {
@@ -805,21 +994,19 @@
             }
         }
 
-        // 6. Pay 'N' Spray Garages
+        // 9. Pay 'N' Spray Garages & Ammu-Nation Shops
         let garages = [
             { x: 1200, y: 2200, width: 90, height: 100, color: '#f39c12', label: "PAY 'N' SPRAY" },
-            { x: 4800, y: 2200, width: 90, height: 100, color: '#f39c12', label: "PAY 'N' SPRAY" },
-            { x: 1800, y: 5200, width: 90, height: 100, color: '#f39c12', label: "PAY 'N' SPRAY" }
+            { x: 4800, y: 2200, width: 90, height: 100, color: '#f39c12', label: "PAY 'N' SPRAY" }
         ];
 
-        // 7. Ammu-Nation Gun Shops
         let gunShops = [
             { x: 1800, y: 1500, width: 90, height: 100, color: '#e74c3c', label: "AMMU-NATION" },
             { x: 3800, y: 1500, width: 90, height: 100, color: '#e74c3c', label: "AMMU-NATION" },
             { x: 1500, y: 4500, width: 90, height: 100, color: '#e74c3c', label: "AMMU-NATION" }
         ];
 
-        // 8. Vehicle Types & Spawning (Lower speeds across the board)
+        // 10. Vehicle Types & Spawning
         const CAR_TYPES = [
             { name: 'Sedan', width: 40, height: 78, maxSpeed: 4.8, accel: 0.12, color: '#2980b9' },
             { name: 'Sports Car', width: 42, height: 82, maxSpeed: 6.4, accel: 0.16, color: '#e74c3c' },
@@ -886,9 +1073,21 @@
 
             const activeCopsCount = pedestrians.filter(p => p.isCop).length + cars.filter(c => c.isPolice).length;
             const policeText = document.getElementById('police-count-text');
+            const t = TRANSLATIONS[currentLang];
             if (policeText) {
-                policeText.innerText = `POLICE ACTIVE: ${activeCopsCount} / ${numStars}`;
+                policeText.innerText = `${t.policeActive}: ${activeCopsCount} / ${numStars}`;
             }
+        }
+
+        function updateUI() {
+            const t = TRANSLATIONS[currentLang];
+            document.getElementById('health-bar').style.width = `${Math.max(0, (player.health / player.maxHealth) * 100)}%`;
+            document.getElementById('health-text').innerText = `${t.health} ${Math.max(0, Math.floor(player.health))}`;
+            document.getElementById('armor-bar').style.width = `${Math.max(0, (player.armor / player.maxArmor) * 100)}%`;
+            document.getElementById('armor-text').innerText = `${t.armor} ${Math.max(0, Math.floor(player.armor))}`;
+            document.getElementById('money-display').innerText = `$${player.money}`;
+            document.getElementById('score-display').innerText = `${t.kills}: ${player.kills}`;
+            updateWantedUI();
         }
 
         function toggleVehicle() {
@@ -948,7 +1147,7 @@
             }
         }
 
-        // --- COLLISION & ENVIRONMENT LOGIC ---
+        // --- ENVIRONMENT & COLLISION LOGIC ---
         function checkBuildingCollision(x, y, radius) {
             for (let b of buildings) {
                 if (x + radius > b.x && x - radius < b.x + b.width &&
@@ -962,15 +1161,27 @@
                     return h;
                 }
             }
+            // Hospital collision
+            if (x + radius > hospital.x && x - radius < hospital.x + hospital.width &&
+                y + radius > hospital.y && y - radius < hospital.y + hospital.height) {
+                return hospital;
+            }
+            // Airport Terminal
+            if (x + radius > airport.terminal.x && x - radius < airport.terminal.x + airport.terminal.width &&
+                y + radius > airport.terminal.y && y - radius < airport.terminal.y + airport.terminal.height) {
+                return airport.terminal;
+            }
             return null;
         }
 
         function isWaterTile(x, y) {
-            // Check if point is inside river and NOT on a bridge
+            // River check
             if (x > river.x && x < river.x + river.width) {
                 let onBridge = bridges.some(b => x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height);
                 return !onBridge;
             }
+            // Ocean check
+            if (x > beach.oceanX) return true;
             return false;
         }
 
@@ -1027,7 +1238,6 @@
             }
         }
 
-        // REDUCED POLICE DAMAGE TO PLAYER (Takes 4 damage per hit instead of 10)
         function applyDamageToPlayer(amount) {
             triggerFlash();
             sounds.playCrash();
@@ -1042,7 +1252,8 @@
 
             if (player.health <= 0 && !isGameOver) {
                 player.health = 0;
-                triggerGameOver("WASTED", "Eliminated in Liberty City.");
+                const t = TRANSLATIONS[currentLang];
+                triggerGameOver(t.wasted, t.wastedSub);
             }
         }
 
@@ -1060,6 +1271,15 @@
                 updateWantedUI();
             }
 
+            // --- MILITARY BASE RESTRICTED ZONE WARNING ---
+            if (player.x > militaryBase.x && player.x < militaryBase.x + militaryBase.width &&
+                player.y > militaryBase.y && player.y < militaryBase.y + militaryBase.height) {
+                if (wantedLevel < 3) {
+                    addWanted(3 - wantedLevel);
+                    addFloatingText("MILITARY BASE RESTRICTED AREA!", player.x, player.y - 30, '#e74c3c');
+                }
+            }
+
             // --- WATER COLLISION FOR PLAYER ---
             if (isWaterTile(player.x, player.y)) {
                 if (player.inCar) {
@@ -1067,7 +1287,7 @@
                     player.inCar = false;
                     player.car = null;
                 }
-                player.speed = 1.0; // Slower in water
+                player.speed = 1.0;
             } else {
                 player.speed = 2.5;
             }
@@ -1153,10 +1373,11 @@
                 mouse.worldY = mouse.y + camera.y;
                 player.angle = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
 
-                // Check near gun shop prompt
+                // Shop prompt translation
                 let nearShop = gunShops.some(s => Math.hypot(player.x - (s.x + s.width/2), player.y - (s.y + s.height/2)) < 120);
+                const t = TRANSLATIONS[currentLang];
                 if (nearShop && !isShopOpen) {
-                    document.getElementById('mission-text').innerText = "Press E to open Ammu-Nation Gun Shop!";
+                    document.getElementById('mission-text').innerText = t.shopPrompt;
                 }
 
                 // --- SHOOTING CONTROLLER ---
@@ -1212,7 +1433,7 @@
             camera.x = Math.max(0, Math.min(WORLD_SIZE - camera.width, camera.x));
             camera.y = Math.max(0, Math.min(WORLD_SIZE - camera.height, camera.y));
 
-            // --- BULLETS & ROCKETS UPDATE ---
+            // --- BULLETS UPDATE ---
             for (let i = bullets.length - 1; i >= 0; i--) {
                 let b = bullets[i];
                 b.x += b.vx;
@@ -1244,7 +1465,6 @@
                         }
                     }
                 } else {
-                    // Cop bullet hitting player (REDUCED DAMAGE: 4 damage)
                     if (Math.hypot(player.x - b.x, player.y - b.y) < player.radius + 4) {
                         applyDamageToPlayer(b.damage);
                         addFloatingText(`-${b.damage}`, player.x, player.y - 15, '#ff3333');
@@ -1274,7 +1494,6 @@
                 }
             }
 
-            // Clean up dead peds & drop cash
             for (let i = pedestrians.length - 1; i >= 0; i--) {
                 let p = pedestrians[i];
                 if (p.health <= 0) {
@@ -1285,7 +1504,6 @@
                 }
             }
 
-            // Maintain Civilian Pedestrian Population
             const civilianPeds = pedestrians.filter(p => !p.isCop);
             while (civilianPeds.length < 35) {
                 let newPed = {
@@ -1299,8 +1517,7 @@
                 }
             }
 
-            // --- STRICT WANTED LEVEL POLICE CAPPING ---
-            // Target police count = Math.floor(wantedLevel)
+            // --- POLICE CAPPING SYSTEM (1 Wanted = 1 Cop) ---
             const targetPoliceCount = Math.floor(wantedLevel);
             let activeFootCops = pedestrians.filter(p => p.isCop);
             let activePoliceCars = cars.filter(c => c.isPolice);
@@ -1330,7 +1547,6 @@
                     let spawnX = Math.max(60, Math.min(WORLD_SIZE - 60, player.x + Math.cos(spawnAngle) * spawnDist));
                     let spawnY = Math.max(60, Math.min(WORLD_SIZE - 60, player.y + Math.sin(spawnAngle) * spawnDist));
 
-                    // Lower cop speed: 1.4 foot speed
                     let newCop = {
                         x: spawnX, y: spawnY,
                         radius: 13, speed: 1.4, angle: 0, timer: 0,
@@ -1341,7 +1557,6 @@
                 }
             }
 
-            // Police AI (Slower movement speed: 1.4, Bullet damage: 4)
             for (let ped of pedestrians) {
                 if (ped.isCop) {
                     let angleToPlayer = Math.atan2(player.y - ped.y, player.x - ped.x);
@@ -1358,15 +1573,14 @@
                         bullets.push({
                             x: ped.x, y: ped.y,
                             vx: Math.cos(angleToPlayer) * 10, vy: Math.sin(angleToPlayer) * 10,
-                            damage: 4, isPlayer: false, life: 40 // REDUCED DAMAGE to 4
+                            damage: 4, isPlayer: false, life: 40
                         });
                         sounds.playGunshot('Pistol');
-                        ped.shootCooldown = 85; // Shoots less frequently
+                        ped.shootCooldown = 85;
                     }
                 }
             }
 
-            // Police Cruiser AI
             for (let car of cars) {
                 if (car.isPolice && car.driver === null) {
                     let angToPlayer = Math.atan2(player.y - car.y, player.x - car.x);
@@ -1377,7 +1591,6 @@
                 }
             }
 
-            // Cash Pickups
             for (let i = pickups.length - 1; i >= 0; i--) {
                 let pk = pickups[i];
                 if (Math.hypot(player.x - pk.x, player.y - pk.y) < player.radius + 15) {
@@ -1390,7 +1603,6 @@
                 }
             }
 
-            // Particles
             for (let i = particles.length - 1; i >= 0; i--) {
                 let p = particles[i];
                 p.x += p.vx || 0;
@@ -1399,14 +1611,7 @@
                 if (p.life <= 0) particles.splice(i, 1);
             }
 
-            // Update UI
-            document.getElementById('health-bar').style.width = `${Math.max(0, (player.health / player.maxHealth) * 100)}%`;
-            document.getElementById('health-text').innerText = `HEALTH ${Math.max(0, Math.floor(player.health))}`;
-            document.getElementById('armor-bar').style.width = `${Math.max(0, (player.armor / player.maxArmor) * 100)}%`;
-            document.getElementById('armor-text').innerText = `ARMOR ${Math.max(0, Math.floor(player.armor))}`;
-            document.getElementById('money-display').innerText = `$${player.money}`;
-            document.getElementById('score-display').innerText = `KILLS: ${player.kills}`;
-            updateWantedUI();
+            updateUI();
         }
 
         // --- RENDER LOOP ---
@@ -1430,7 +1635,6 @@
                 ctx.lineWidth = 6;
                 ctx.strokeRect(p.x, p.y, p.width, p.height);
 
-                // Trees inside park
                 ctx.fillStyle = '#142e1a';
                 for (let tx = p.x + 80; tx < p.x + p.width - 40; tx += 120) {
                     for (let ty = p.y + 80; ty < p.y + p.height - 40; ty += 120) {
@@ -1441,9 +1645,57 @@
                 }
             }
 
-            // 3. RIVER & WATERWAYS
+            // 3. AIRPORT RUNWAY & TERMINAL
+            ctx.fillStyle = '#161922'; // Tarmac
+            ctx.fillRect(airport.x, airport.y, airport.width, airport.height);
+            ctx.fillStyle = '#222736'; // Runway Strip
+            ctx.fillRect(airport.runwayX, airport.runwayY, airport.runwayWidth, airport.runwayHeight);
+
+            // Runway Dashed Centerlines
+            ctx.strokeStyle = '#f1c40f';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([40, 30]);
+            ctx.beginPath();
+            ctx.moveTo(airport.runwayX + 20, airport.runwayY + airport.runwayHeight / 2);
+            ctx.lineTo(airport.runwayX + airport.runwayWidth - 20, airport.runwayY + airport.runwayHeight / 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Airport Terminal Building
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(airport.terminal.x, airport.terminal.y, airport.terminal.width, airport.terminal.height);
+            ctx.fillStyle = '#34495e';
+            ctx.fillRect(airport.terminal.x + 20, airport.terminal.y + 20, airport.terminal.width - 40, airport.terminal.height - 40);
+            ctx.fillStyle = '#3498db';
+            ctx.font = 'bold 24px Orbitron';
+            ctx.fillText("AIRPORT TERMINAL", airport.terminal.x + 50, airport.terminal.y + 120);
+
+            // 4. FORT MILITARY BASE
+            ctx.fillStyle = '#1a2418';
+            ctx.fillRect(militaryBase.x, militaryBase.y, militaryBase.width, militaryBase.height);
+            ctx.strokeStyle = '#c0392b';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(militaryBase.x, militaryBase.y, militaryBase.width, militaryBase.height);
+            ctx.fillStyle = '#e74c3c';
+            ctx.font = 'bold 20px Orbitron';
+            ctx.fillText("⚠ FORT ZANCUDO MILITARY BASE", militaryBase.x + 30, militaryBase.y + 50);
+
+            // 5. CITY HOSPITAL
+            ctx.fillStyle = '#2c3e50';
+            ctx.fillRect(hospital.x, hospital.y, hospital.width, hospital.height);
+            ctx.fillStyle = '#e74c3c';
+            ctx.font = 'bold 50px Orbitron';
+            ctx.fillText("+", hospital.x + hospital.width/2 - 18, hospital.y + hospital.height/2 + 18);
+
+            // 6. RIVER & OCEAN BEACH COASTLINE
             ctx.fillStyle = '#10344d';
             ctx.fillRect(river.x, river.y, river.width, river.height);
+
+            // Ocean Beach
+            ctx.fillStyle = '#d4ac0d'; // Sand
+            ctx.fillRect(beach.sandX, 0, beach.oceanX - beach.sandX, WORLD_SIZE);
+            ctx.fillStyle = '#1a5276'; // Ocean
+            ctx.fillRect(beach.oceanX, 0, WORLD_SIZE - beach.oceanX, WORLD_SIZE);
 
             // Animated water waves
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
@@ -1456,7 +1708,7 @@
                 ctx.stroke();
             }
 
-            // 4. BRIDGES OVER RIVER
+            // 7. BRIDGES
             for (let b of bridges) {
                 ctx.fillStyle = '#2c3e50';
                 ctx.fillRect(b.x, b.y, b.width, b.height);
@@ -1464,7 +1716,6 @@
                 ctx.lineWidth = 8;
                 ctx.strokeRect(b.x, b.y, b.width, b.height);
 
-                // Bridge center divider line
                 ctx.strokeStyle = '#f1c40f';
                 ctx.lineWidth = 3;
                 ctx.setLineDash([15, 15]);
@@ -1475,7 +1726,7 @@
                 ctx.setLineDash([]);
             }
 
-            // 5. ROAD NETWORK
+            // 8. ROAD NETWORK
             ctx.strokeStyle = '#1d2332';
             ctx.lineWidth = 100;
             for (let i = 0; i <= WORLD_SIZE; i += GRID_STEPS) {
@@ -1492,7 +1743,7 @@
             }
             ctx.setLineDash([]);
 
-            // 6. PAY 'N' SPRAY GARAGES
+            // 9. GARAGES & GUN SHOPS
             for (let g of garages) {
                 ctx.fillStyle = g.color;
                 ctx.fillRect(g.x, g.y, g.width, g.height);
@@ -1501,7 +1752,6 @@
                 ctx.fillText(g.label, g.x + 5, g.y - 8);
             }
 
-            // 7. AMMU-NATION GUN SHOPS
             for (let s of gunShops) {
                 ctx.fillStyle = s.color;
                 ctx.fillRect(s.x, s.y, s.width, s.height);
@@ -1510,7 +1760,7 @@
                 ctx.fillText(s.label, s.x + 5, s.y - 8);
             }
 
-            // 8. PARTICLES
+            // 10. PARTICLES & CASH
             for (let p of particles) {
                 ctx.fillStyle = p.color;
                 ctx.beginPath();
@@ -1518,7 +1768,6 @@
                 ctx.fill();
             }
 
-            // 9. CASH PICKUPS
             for (let pk of pickups) {
                 ctx.fillStyle = '#2ecc71';
                 ctx.beginPath();
@@ -1529,7 +1778,7 @@
                 ctx.fillText('$', pk.x - 3, pk.y + 3);
             }
 
-            // 10. BUILDINGS & SUBURBAN HOUSES
+            // 11. BUILDINGS & HOUSES
             for (let b of buildings) {
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
                 ctx.fillRect(b.x + 14, b.y + 14, b.width, b.height);
@@ -1560,7 +1809,7 @@
                 ctx.fillRect(h.x + 10, h.y + 10, h.width - 20, h.height - 20);
             }
 
-            // 11. CARS
+            // 12. CARS
             for (let car of cars) {
                 ctx.save();
                 ctx.translate(car.x, car.y);
@@ -1589,7 +1838,7 @@
                 ctx.restore();
             }
 
-            // 12. PEDESTRIANS & COPS
+            // 13. PEDESTRIANS & COPS
             for (let ped of pedestrians) {
                 ctx.save();
                 ctx.beginPath();
@@ -1609,7 +1858,7 @@
                 ctx.restore();
             }
 
-            // 13. PLAYER
+            // 14. PLAYER
             if (!player.inCar) {
                 ctx.save();
                 ctx.translate(player.x, player.y);
@@ -1628,7 +1877,7 @@
                 ctx.restore();
             }
 
-            // 14. BULLETS & ROCKETS
+            // 15. BULLETS & ROCKETS
             for (let b of bullets) {
                 ctx.fillStyle = b.isRocket ? '#e74c3c' : '#f1c40f';
                 ctx.beginPath();
@@ -1636,7 +1885,7 @@
                 ctx.fill();
             }
 
-            // 15. FLOATING TEXTS
+            // 16. FLOATING TEXTS
             for (let ft of floatingTexts) {
                 ctx.fillStyle = ft.color;
                 ctx.font = 'bold 14px Orbitron';
@@ -1645,6 +1894,27 @@
             }
 
             ctx.restore();
+
+            // 17. NIGHT OVERLAY & RAIN PARTICLES
+            if (weatherMode === 'NIGHT') {
+                ctx.fillStyle = 'rgba(5, 8, 16, 0.65)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else if (weatherMode === 'RAIN') {
+                ctx.fillStyle = 'rgba(8, 12, 20, 0.45)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.strokeStyle = 'rgba(174, 214, 241, 0.6)';
+                ctx.lineWidth = 1.5;
+                for (let r of raindrops) {
+                    ctx.beginPath();
+                    ctx.moveTo(r.x, r.y);
+                    ctx.lineTo(r.x - 3, r.y + r.len);
+                    ctx.stroke();
+                    r.y += r.speed;
+                    r.x -= 1;
+                    if (r.y > canvas.height) { r.y = -20; r.x = Math.random() * canvas.width; }
+                }
+            }
 
             drawMinimap();
         }
@@ -1665,9 +1935,25 @@
                 mCtx.fillRect(p.x * scale, p.y * scale, p.width * scale, p.height * scale);
             }
 
-            // River on Radar
+            // Airport Runway on Radar
+            mCtx.fillStyle = '#34495e';
+            mCtx.fillRect(airport.runwayX * scale, airport.runwayY * scale, airport.runwayWidth * scale, airport.runwayHeight * scale);
+
+            // Military Base on Radar
+            mCtx.fillStyle = '#1a2418';
+            mCtx.fillRect(militaryBase.x * scale, militaryBase.y * scale, militaryBase.width * scale, militaryBase.height * scale);
+
+            // Hospital on Radar
+            mCtx.fillStyle = '#e74c3c';
+            mCtx.fillRect(hospital.x * scale, hospital.y * scale, hospital.width * scale, hospital.height * scale);
+
+            // River & Ocean on Radar
             mCtx.fillStyle = '#10344d';
             mCtx.fillRect(river.x * scale, river.y * scale, river.width * scale, river.height * scale);
+            mCtx.fillStyle = '#d4ac0d'; // Sand
+            mCtx.fillRect(beach.sandX * scale, 0, (beach.oceanX - beach.sandX) * scale, 190);
+            mCtx.fillStyle = '#1a5276'; // Ocean
+            mCtx.fillRect(beach.oceanX * scale, 0, (190 - beach.oceanX * scale), 190);
 
             // Bridges on Radar
             mCtx.fillStyle = '#7f8c8d';
@@ -1681,13 +1967,12 @@
                 mCtx.fillRect(b.x * scale, b.y * scale, b.width * scale, b.height * scale);
             }
 
-            // Garages (Gold) on Radar
+            // Garages (Gold) & Gun Shops (Red)
             mCtx.fillStyle = '#f39c12';
             for (let g of garages) {
                 mCtx.fillRect(g.x * scale, g.y * scale, g.width * scale, g.height * scale);
             }
 
-            // Gun Shops (Red) on Radar
             mCtx.fillStyle = '#e74c3c';
             for (let s of gunShops) {
                 mCtx.fillRect(s.x * scale, s.y * scale, s.width * scale, s.height * scale);
@@ -1726,11 +2011,12 @@
             const modal = document.getElementById('modal-overlay');
             const modalTitle = document.getElementById('modal-title');
             const modalSub = document.getElementById('modal-sub');
+            const t = TRANSLATIONS[currentLang];
 
             if (isPaused) {
-                modalTitle.innerText = "GAME PAUSED";
+                modalTitle.innerText = t.paused;
                 modalTitle.className = "modal-title paused";
-                modalSub.innerText = "Press P or ESC to resume action.";
+                modalSub.innerText = t.pausedSub;
                 modal.classList.add('active');
             } else {
                 modal.classList.remove('active');
